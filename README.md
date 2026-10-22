@@ -92,7 +92,7 @@ aws sts get-caller-identity
 - 開発環境
 
 ```bash
-npm run  deploy:dev
+npm run deploy:dev
 ```
 
 - 本番環境

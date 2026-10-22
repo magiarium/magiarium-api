@@ -26,7 +26,7 @@ export const getItemDataResourceList = async ({
 }): Promise<GetRresourceListResponce> => {
   // 編集中アイテムのリソース一覧を取得
   const listS3ObjectResponse = await listS3Object(
-    `items/${itemId}/draft/${itemType}/resources/`
+    `items/${itemType}/${itemId}/draft/resources/`
   );
   // リソースが一つもない場合、結果0件で202扱いにする
   if (listS3ObjectResponse.statusCode === 404) {
@@ -49,7 +49,7 @@ export const getItemDataResourceList = async ({
   }
 
   const results = listS3ObjectResponse.body.results.map((targetObject) =>
-    targetObject.replace(`items/${itemId}/draft/${itemType}/resources/`, '')
+    targetObject.replace(`items/${itemType}/${itemId}/draft/resources/`, '')
   );
 
   return {
