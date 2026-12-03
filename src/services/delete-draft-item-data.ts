@@ -8,6 +8,7 @@ import {
 import { MAGIARIUM_TABLE_NAME } from '../constants';
 import { dynamoDBDocumentClient } from '../libs/db/client';
 import { deleteS3Object } from '../libs/s3/delete-s3-object';
+import { listS3Object } from '../libs/s3/list-s3-object';
 import { ApiResponseBase } from '../types/common';
 
 type DeleteItemDataResult = ApiResultBase<undefined>;
@@ -20,7 +21,6 @@ type DeleteItemDataResponse = ApiResponseBase<DeleteItemDataResult>;
  *
  * @param params.itemId アイテムID
  * @param params.itemType アイテム種別
- * @param params.deleteResourcePaths 削除対象リソースパス一覧
  * @returns 下書きデータ削除処理結果
  *
  * @remarks
@@ -31,11 +31,9 @@ type DeleteItemDataResponse = ApiResponseBase<DeleteItemDataResult>;
 export const deleteDraftItemData = async ({
   itemId,
   itemType,
-  deleteResourcePaths,
 }: {
   itemId: ItemId;
   itemType: ItemType;
-  deleteResourcePaths: string[];
 }): Promise<DeleteItemDataResponse> => {
   const failures: ErrorDetail[] = [];
   // メタデータ削除
@@ -58,27 +56,28 @@ export const deleteDraftItemData = async ({
   }
 
   // コンテンツ&リソース削除
-  const deletePaths = [
-    `items/${itemType}/${itemId}/draft/content.json`,
-    ...new Set(
-      deleteResourcePaths.map(
-        (targetPath) =>
-          `items/${itemType}/${itemId}/draft/resources/${targetPath}`
-      )
-    ),
-  ];
-  await Promise.all(
-    deletePaths.map(async (path) => {
-      const result = await deleteS3Object(path);
-
-      if (!result.body.success && result.body.error.details) {
-        failures.push(...result.body.error.details);
-      }
-    })
+  const listS3ObjectResponse = await listS3Object(
+    `items/${itemType}/${itemId}/draft/`
   );
+  if (!listS3ObjectResponse.body.success) {
+    failures.push({
+      field: 'deleteDraftItemData',
+      errorType: 'SYSTEM_ERROR',
+      issue: `削除用下書きファイルの一覧取得に失敗しました。path=[items/${itemType}/${itemId}/draft/].`,
+    });
+  } else {
+    await Promise.all(
+      listS3ObjectResponse.body.results.map(async (path) => {
+        const result = await deleteS3Object(path);
+
+        if (!result.body.success && result.body.error.details) {
+          failures.push(...result.body.error.details);
+        }
+      })
+    );
+  }
   // 失敗
   if (failures.length !== 0) {
-    // TODO: 下書きデータは非公開のため、データの整合性やトランザクションは気にしない方針
     return {
       statusCode: 500,
       body: {

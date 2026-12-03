@@ -1,16 +1,22 @@
 import {
+  extractItemResources,
+  getNowDateTimeString,
   ITEM_ID_PATTERN,
   ITEM_TYPE,
+  ItemData,
   PublishDraftItemDataRequest,
   PublishDraftItemDataResult,
   SaveDraftItemDataResult,
+  validateItemData,
 } from '@magiarium/structure';
 import { APIGatewayProxyEvent, APIGatewayProxyResult } from 'aws-lambda';
 import { CustomError } from '../../common/custom-error';
 import { convertLambdaResponse } from '../../common/response';
+import { convertItemMetadataFromEntity } from '../../libs/convert-item-metadata-entity';
 import { getItemMetadataEntity } from '../../libs/db/get-item-metadata-entity';
-import { getItemDataResourceList } from '../../services/get-item-data-resource-list';
+import { getItemContent } from '../../services/get-item-content';
 import { publishItemData } from '../../services/publish-item-data';
+import { validateResources } from '../../services/validate-resources';
 import { ApiResponseBase } from '../../types/common';
 
 type PublishDraftItemDataResponse = ApiResponseBase<PublishDraftItemDataResult>;
@@ -92,7 +98,8 @@ export const publishDraftItemData = async (
       });
     }
 
-    // 2．公開対象の下書きメタデータを取得
+    // 2．公開対象の下書きデータを取得
+    // 2.1 下書きメタデータ取得
     const getDraftItemMetadataEntityResponse = await getItemMetadataEntity({
       itemType: itemType,
       itemState: 'draft',
@@ -104,20 +111,58 @@ export const publishDraftItemData = async (
         body: getDraftItemMetadataEntityResponse.body,
       });
     }
-    // 3.下書きデータのリソースファイルを取得
-    const getItemDataResourceListResponse = await getItemDataResourceList({
+
+    // 2.2 下書きコンテンツデータ取得
+    const getItemContentReponse = await getItemContent({
       itemId,
+      itemState: 'draft',
       itemType,
     });
-    if (!getItemDataResourceListResponse.body.success) {
+    if (!getItemContentReponse.body.success) {
       throw new CustomError<SaveDraftItemDataResult>({
-        statusCode: getItemDataResourceListResponse.statusCode,
-        body: getItemDataResourceListResponse.body,
+        statusCode: getItemContentReponse.statusCode,
+        body: getItemContentReponse.body,
       });
     }
-    // TODO: contentのJSON形式が決まった後、リソースファイルの整合性チェックをここで実施する
+    const itemContent = getItemContentReponse.body.results;
 
-    // 4.公開済みデータ取得
+    // 2.3 下書きデータを作成
+    const draftItemData = {
+      ...convertItemMetadataFromEntity(
+        getDraftItemMetadataEntityResponse.body.results
+      ),
+      content: itemContent,
+    };
+    // 2.5 下書きデータの構造チェック
+    const nowDateTimeString = getNowDateTimeString();
+    const validateDraftItemDataResult = validateItemData({
+      ...draftItemData,
+      publishedAt: nowDateTimeString, // 初回登録時にpublishedAtは存在しないので自前で設定
+    });
+    if (!validateDraftItemDataResult.success) {
+      throw new CustomError<SaveDraftItemDataResult>({
+        statusCode: 400,
+        body: validateDraftItemDataResult,
+      });
+    }
+
+    // 3.下書きデータのリソースファイル一覧を取得
+    const extractedResources = extractItemResources({
+      ...getDraftItemMetadataEntityResponse.body.results,
+      content: itemContent,
+    });
+
+    // 3.5 リソースデータの存在チェック
+    const validateResourcesResponse =
+      await validateResources(extractedResources);
+    if (validateResourcesResponse.statusCode !== 200) {
+      throw new CustomError<SaveDraftItemDataResult>({
+        statusCode: validateResourcesResponse.statusCode,
+        body: validateResourcesResponse.body,
+      });
+    }
+
+    // 4. 公開済みデータ取得（初回登録の場合は存在しない）
     const getPublicItemMetadataEntityResponse = await getItemMetadataEntity({
       itemId,
       itemState: 'public',
@@ -125,26 +170,32 @@ export const publishDraftItemData = async (
     });
     // 404エラーの場合は初回登録扱いとして、エラーなし
     if (
-      getPublicItemMetadataEntityResponse.statusCode !== 404 &&
-      !getPublicItemMetadataEntityResponse.body.success
+      !getPublicItemMetadataEntityResponse.body.success &&
+      getPublicItemMetadataEntityResponse.statusCode !== 404
     ) {
       throw new CustomError<SaveDraftItemDataResult>({
         statusCode: getPublicItemMetadataEntityResponse.statusCode,
         body: getPublicItemMetadataEntityResponse.body,
       });
     }
-    const publicItemMetadataEntity = getPublicItemMetadataEntityResponse.body
-      .success
-      ? getPublicItemMetadataEntityResponse.body.results
-      : undefined;
 
-    // データ公開
+    // 5. 下書きデータ + 公開済みデータ（あれば）から、公開対象データを作成
+    const toPublishItemData: ItemData = {
+      ...draftItemData,
+      viewCount: getPublicItemMetadataEntityResponse.body.success
+        ? getPublicItemMetadataEntityResponse.body.results?.viewCount
+        : draftItemData.viewCount,
+      publishedAt: getPublicItemMetadataEntityResponse.body.success
+        ? getPublicItemMetadataEntityResponse.body.results.publishedAt
+        : nowDateTimeString,
+      updatedAt: nowDateTimeString,
+      itemState: 'public',
+    };
+
+    // 6. 実際にデータを公開する。
     const publishDraftItemDataResponse = await publishItemData({
-      itemId,
-      itemType,
-      draftItemMetadataEntity: getDraftItemMetadataEntityResponse.body.results,
-      draftItemDataResourceList: getItemDataResourceListResponse.body.results,
-      publicItemMetadataEntity,
+      toPublishItemData: toPublishItemData,
+      draftItemDataResources: extractedResources,
     });
     response = publishDraftItemDataResponse;
   } catch (error) {
