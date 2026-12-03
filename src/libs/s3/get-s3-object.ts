@@ -7,7 +7,6 @@ import { ApiResultBase } from '@magiarium/structure';
 import { MAGIARIUM_BUCKET_NAME } from '../../constants';
 import { ApiResponseBase } from '../../types/common';
 import { s3Client } from './client';
-
 type GetS3ObjectResponse = ApiResponseBase<ApiResultBase<string>>;
 
 /**

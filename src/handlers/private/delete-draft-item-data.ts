@@ -7,7 +7,6 @@ import { APIGatewayProxyEvent, APIGatewayProxyResult } from 'aws-lambda';
 import { CustomError } from '../../common/custom-error';
 import { convertLambdaResponse } from '../../common/response';
 import { deleteDraftItemData as deleteDraftItemDataExecute } from '../../services/delete-draft-item-data';
-import { getItemDataResourceList } from '../../services/get-item-data-resource-list';
 import { ApiResponseBase } from '../../types/common';
 
 type DeleteDraftItemDataResponse = ApiResponseBase<DeleteDraftItemDataResult>;
@@ -87,19 +86,11 @@ export const deleteDraftItemData = async (
         },
       });
     }
-    // 2.下書きリソースデータ取得
-    const getResourceListResponse = await getItemDataResourceList({
-      itemId: itemId,
-      itemType: itemType,
-    });
 
-    // 3. 削除実処理
+    // 2. 削除実処理
     const deleteDraftItemDataResponse = await deleteDraftItemDataExecute({
       itemId,
       itemType,
-      deleteResourcePaths: getResourceListResponse.body.success
-        ? getResourceListResponse.body.results
-        : [],
     });
 
     if (!deleteDraftItemDataResponse.body.success) {

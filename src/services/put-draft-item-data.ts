@@ -40,8 +40,7 @@ export const putDraftItemData = async ({
 }): Promise<PutDraftItemDataResponse> => {
   let response: PutDraftItemDataResponse;
   try {
-    const { viewCount: _viewCount, content, ...metadata } = itemData;
-    // 0．viewCountは不要なので破棄(Publish時にStatisticsデータを取得→反映する)
+    const { content, ...metadata } = itemData;
     // 1．content → JSON化してS3アップロード
     const putS3ObjectResponse = await putS3Object({
       path: `items/${itemType}/${itemId}/draft/content.json`,
