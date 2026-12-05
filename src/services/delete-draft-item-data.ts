@@ -42,8 +42,8 @@ export const deleteDraftItemData = async ({
       new DeleteCommand({
         TableName: MAGIARIUM_TABLE_NAME,
         Key: {
-          pk: `ITEM#${itemId}#DRAFT`,
-          sk: `METADATA#${itemType}`,
+          pk: `ITEM#${itemId}#${itemType}`,
+          sk: `METADATA#DRAFT`,
         },
       })
     );
