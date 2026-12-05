@@ -41,7 +41,6 @@ export const publishItemMetadata = async (
       number: toItemMetadata.viewCount,
     })}`,
   };
-  console.log(metadataEntity);
   transactItems.push({
     Put: {
       TableName: MAGIARIUM_TABLE_NAME,
