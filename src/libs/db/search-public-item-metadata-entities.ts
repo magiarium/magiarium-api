@@ -50,14 +50,15 @@ export const searchPublicItemMetadataEntities = async <
     if (orderBy && orderBy.match('^view_count_.+')) {
       command = {
         TableName: MAGIARIUM_TABLE_NAME,
-        IndexName: 'gsi_itemType_viewCount',
+        IndexName: 'gsi_searchMetadata_orderByViewCount',
         KeyConditionExpression:
-          '#gsi_itemType_viewCount_pk = :gsi_itemType_viewCount_pk_value',
+          '#gsi_searchMetadata_orderByViewCount_pk = :gsi_searchMetadata_orderByViewCount_pk_value',
         ExpressionAttributeNames: {
-          '#gsi_itemType_viewCount_pk': 'gsi_itemType_viewCount_pk',
+          '#gsi_searchMetadata_orderByViewCount_pk':
+            'gsi_searchMetadata_orderByViewCount_pk',
         },
         ExpressionAttributeValues: {
-          ':gsi_itemType_viewCount_pk_value': `ITEMTYPE#${itemType}`,
+          ':gsi_searchMetadata_orderByViewCount_pk_value': `ITEMTYPE#${itemType}`,
         },
         ScanIndexForward: orderBy === 'view_count_desc' ? false : true,
         Limit: typeof limit === 'number' ? limit : parsePositiveInt(limit, 10),
@@ -66,24 +67,25 @@ export const searchPublicItemMetadataEntities = async <
         command = {
           ...command,
           ExclusiveStartKey: {
-            pk: `ITEM#${lastEvaluatedKey.pk}`,
-            sk: `METADATA#${lastEvaluatedKey.sk}`,
-            gsi_itemType_viewCount_pk: `ITEMTYPE#${lastEvaluatedKey.gsiPk}`,
-            gsi_itemType_viewCount_sk: `VIEWCOUNTD#${lastEvaluatedKey.gsiSk}`,
+            pk: lastEvaluatedKey.pk,
+            sk: lastEvaluatedKey.sk,
+            gsi_searchMetadata_orderByViewCount_pk: lastEvaluatedKey.gsiPk,
+            gsi_searchMetadata_orderByViewCount_sk: lastEvaluatedKey.gsiSk,
           },
         };
       }
     } else {
       command = {
         TableName: MAGIARIUM_TABLE_NAME,
-        IndexName: 'gsi_itemType_publishedAt',
+        IndexName: 'gsi_searchMetadata_orderByPublishedAt',
         KeyConditionExpression:
-          '#gsi_itemType_publishedAt_pk = :gsi_itemType_publishedAt_pk_value',
+          '#gsi_searchMetadata_orderByPublishedAt_pk = :gsi_searchMetadata_orderByPublishedAt_pk_value',
         ExpressionAttributeNames: {
-          '#gsi_itemType_publishedAt_pk': 'gsi_itemType_publishedAt_pk',
+          '#gsi_searchMetadata_orderByPublishedAt_pk':
+            'gsi_searchMetadata_orderByPublishedAt_pk',
         },
         ExpressionAttributeValues: {
-          ':gsi_itemType_publishedAt_pk_value': `ITEMTYPE#${itemType}`,
+          ':gsi_searchMetadata_orderByPublishedAt_pk_value': `ITEMTYPE#${itemType}`,
         },
         ScanIndexForward: orderBy === 'published_at_desc' ? false : true,
         Limit: typeof limit === 'number' ? limit : parsePositiveInt(limit, 10),
@@ -92,10 +94,10 @@ export const searchPublicItemMetadataEntities = async <
         command = {
           ...command,
           ExclusiveStartKey: {
-            pk: `ITEM#${lastEvaluatedKey.pk}`,
-            sk: `METADATA#${lastEvaluatedKey.sk}`,
-            gsi_itemType_publishedAt_pk: `ITEMTYPE#${lastEvaluatedKey.gsiPk}`,
-            gsi_itemType_publishedAt_sk: `PUBLISHED_AT#${lastEvaluatedKey.gsiSk}`,
+            pk: lastEvaluatedKey.pk,
+            sk: lastEvaluatedKey.sk,
+            gsi_searchMetadata_orderByPublishedAt_pk: lastEvaluatedKey.gsiPk,
+            gsi_serachMetadata_orderByPublishedAt_sk: lastEvaluatedKey.gsiSk,
           },
         };
       }

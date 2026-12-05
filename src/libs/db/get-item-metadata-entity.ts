@@ -54,8 +54,8 @@ export const getItemMetadataEntity = async <
     const command = new GetCommand({
       TableName: MAGIARIUM_TABLE_NAME,
       Key: {
-        pk: `ITEM#${itemId}${itemState === 'draft' ? '#DRAFT' : ''}`,
-        sk: `METADATA#${itemType}`,
+        pk: `ITEM#${itemId}#${itemType}`,
+        sk: `METADATA${itemState === 'draft' ? '#DRAFT' : ''}`,
       },
     });
     const response = await dynamoDBDocumentClient.send(command);

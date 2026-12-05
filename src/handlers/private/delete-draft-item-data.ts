@@ -2,6 +2,7 @@ import {
   DeleteDraftItemDataRequest,
   DeleteDraftItemDataResult,
   ITEM_ID_PATTERN,
+  ITEM_TYPE,
 } from '@magiarium/structure';
 import { APIGatewayProxyEvent, APIGatewayProxyResult } from 'aws-lambda';
 import { CustomError } from '../../common/custom-error';
@@ -68,7 +69,7 @@ export const deleteDraftItemData = async (
       });
     }
     const itemType = params?.itemType;
-    if (!['blog', 'illust', 'novel'].includes(itemType)) {
+    if (!ITEM_TYPE.includes(itemType)) {
       throw new CustomError<DeleteDraftItemDataResult>({
         statusCode: 400,
         body: {

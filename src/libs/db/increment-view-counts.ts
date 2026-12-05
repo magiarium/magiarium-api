@@ -26,8 +26,8 @@ export const incrementViewCounts = async ({
     const comand = new UpdateCommand({
       TableName: MAGIARIUM_TABLE_NAME,
       Key: {
-        pk: `ITEM#${itemId}`,
-        sk: `STATISTICS#${itemType}`,
+        pk: `ITEM#${itemId}#${itemType}`,
+        sk: `STATISTICS`,
       },
       UpdateExpression:
         'SET viewCount = if_not_exists(viewCount, :zero) + :increment',

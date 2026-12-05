@@ -3,6 +3,8 @@ import {
   ItemId,
   ItemMetadata,
   ItemType,
+  MemberId,
+  MessageId,
 } from '@magiarium/structure';
 import { ZeroPadNumber } from './common';
 
@@ -10,10 +12,10 @@ import { ZeroPadNumber } from './common';
  * アイテム統計情報Entity
  */
 export type ItemStatisticsEntity<T extends ItemType = ItemType> = {
-  pk: `ITEM#${ItemId}`;
+  pk: `ITEM#${ItemId}#${T}`;
 
   /** ラベル(SK) */
-  sk: `STATISTICS#${T}`;
+  sk: `STATISTICS`;
 
   /** アイテムID */
   itemId: ItemId;
@@ -24,9 +26,8 @@ export type ItemStatisticsEntity<T extends ItemType = ItemType> = {
   /** ビューカウント */
   viewCount: number;
 
-  // メタデータ検索用
-  gsi_statistics_viewCount_pk: `STATISTICS#${T}`;
-  gsi_statistics_viewCount_sk: `ITEM#${ItemId}`;
+  // 統計データ全件取得用
+  gsi_getStatistics_pk: `STATISTICS`;
 };
 
 /**
@@ -41,18 +42,18 @@ export type ItemMetadataEntity<T extends ItemType = ItemType> =
 export type PublicItemMetadataEntity<T extends ItemType = ItemType> =
   ItemMetadata<T> & {
     /** アイテムID(PK) */
-    pk: `ITEM#${ItemId}`;
+    pk: `ITEM#${ItemId}#${T}`;
 
     /** ラベル(SK) */
-    sk: `METADATA#${T}`;
+    sk: `METADATA`;
 
-    // メタデータ検索用
-    gsi_itemType_publishedAt_pk: `ITEMTYPE#${T}`;
-    gsi_itemType_publishedAt_sk: `PUBLISHED_AT#${DateTimeString}`;
+    // メタデータ検索用(公開日順)
+    gsi_searchMetadata_orderByPublishedAt_pk: `ITEMTYPE#${T}`;
+    gsi_serachMetadata_orderByPublishedAt_sk: `PUBLISHED_AT#${DateTimeString}`;
 
-    // メタデータ検索用
-    gsi_itemType_viewCount_pk: `ITEMTYPE#${T}`;
-    gsi_itemType_viewCount_sk: `VIEWCOUNTD#${ZeroPadNumber}`;
+    // メタデータ検索用(閲覧数順)
+    gsi_searchMetadata_orderByViewCount_pk: `ITEMTYPE#${T}`;
+    gsi_searchMetadata_orderByViewCount_sk: `VIEWCOUNTD#${ZeroPadNumber}`;
   };
 
 /**
@@ -61,12 +62,35 @@ export type PublicItemMetadataEntity<T extends ItemType = ItemType> =
 export type DraftItemMetadataEntity<T extends ItemType = ItemType> =
   ItemMetadata<T> & {
     /** アイテムID(PK) */
-    pk: `ITEM#${ItemId}#DRAFT`;
+    pk: `ITEM#${ItemId}#${T}`;
 
     /** ラベル(SK) */
-    sk: `METADATA#${T}`;
+    sk: `METADATA#DRAFT`;
 
-    // メタデータ検索用
-    gsi_draft_updatedAt_pk: `DRAFT#${T}`;
-    gsi_draft_updatedAt_sk: `UPDATED_AT#${DateTimeString}`;
+    // 下書きメタデータ検索用
+    gsi_searchDraftMetadata_orderByUpdatedAt_pk: `ITEMTYPE#${T}`;
+    gsi_searchDraftMetadata_orderByUpdatedAt_sk: `UPDATED_AT#${DateTimeString}`;
   };
+
+/**
+ * メンバープロフィールEntity
+ */
+export type Member = {
+  pk: `MEMBER#${MemberId}`;
+
+  sk: `PROFILE`;
+
+  gsi_getMemberProfile_pk: 'MEMBER#PROFILE';
+};
+
+/**
+ * メンバーメッセージEntity
+ */
+export type MemberMessage = {
+  pk: `MEMBER#${MemberId}`;
+
+  sk: `MESSAGE#${MessageId}`;
+
+  gsi_searchMemberMessage_orderByPostAt_pk: `MEMBER#${MemberId}`;
+  gsi_searchMemberMessage_orderByPostAt_sk: `POST_AT#${DateTimeString}`;
+};

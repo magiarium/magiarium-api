@@ -76,8 +76,8 @@ export const getItemMetadataEntities = async <
     }
     // 検索用クエリの生成
     const parameterKeys = itemIds.map((itemId) => ({
-      pk: `ITEM#${itemId}${itemState === 'draft' ? '#DRAFT' : ''}`,
-      sk: `METADATA#${itemType}`,
+      pk: `ITEM#${itemId}#${itemType}`,
+      sk: `METADATA${itemState === 'draft' ? '#DRAFT' : ''}`,
     }));
     const command = new BatchGetCommand({
       RequestItems: {

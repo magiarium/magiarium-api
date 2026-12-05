@@ -12,10 +12,10 @@ export const convertItemMetadataFromEntity = <T extends ItemType = ItemType>(
 ): ItemMetadata<T> => {
   if (isDraftItemMetadataEntity(itemMetadataEntity)) {
     const {
-      pk: _pk,
-      sk: _sk,
-      gsi_draft_updatedAt_pk: _gsi_draft_updatedAt_pk,
-      gsi_draft_updatedAt_sk: _gsi_draft_updatedAt_sk,
+      pk: _trash1,
+      sk: _trash2,
+      gsi_searchDraftMetadata_orderByUpdatedAt_pk: _trash3,
+      gsi_searchDraftMetadata_orderByUpdatedAt_sk: _trash4,
       ...itemMetadata
     } = itemMetadataEntity;
 
@@ -23,12 +23,12 @@ export const convertItemMetadataFromEntity = <T extends ItemType = ItemType>(
   }
 
   const {
-    pk: _pk,
-    sk: _sk,
-    gsi_itemType_publishedAt_pk: _gsi_itemType_publishedAt_pk,
-    gsi_itemType_publishedAt_sk: _gsi_itemType_publishedAt_sk,
-    gsi_itemType_viewCount_pk: _gsi_itemType_viewCount_pk,
-    gsi_itemType_viewCount_sk: _gsi_itemType_viewCount_sk,
+    pk: _trash1,
+    sk: _trash2,
+    gsi_searchMetadata_orderByPublishedAt_pk: _trash3,
+    gsi_serachMetadata_orderByPublishedAt_sk: _trash4,
+    gsi_searchMetadata_orderByViewCount_pk: _trash5,
+    gsi_searchMetadata_orderByViewCount_sk: _trash6,
     ...itemMetadata
   } = itemMetadataEntity;
 

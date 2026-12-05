@@ -31,19 +31,19 @@ export const syncViewCountToMetadata = async (
       const command = {
         TableName: MAGIARIUM_TABLE_NAME,
         Key: {
-          pk: `ITEM#${targetItemStatistics.itemId}`,
-          sk: `METADATA#${targetItemStatistics.itemType}`,
+          pk: `ITEM#${targetItemStatistics.itemId}#${targetItemStatistics.itemType}`,
+          sk: `METADATA`,
         },
         UpdateExpression: `
             SET #attr = :newValue, 
-                #gsi_itemType_viewCount_pk = :gsiPk, 
-                #gsi_itemType_viewCount_sk = :gsiSk
+                #gsi_searchMetadata_orderByViewCount_pk = :gsiPk, 
+                #gsi_searchMetadata_orderByViewCount_sk = :gsiSk
             `,
         ConditionExpression: '#attr <> :newValue',
         ExpressionAttributeNames: {
           '#attr': 'viewCount',
-          '#gsi_itemType_viewCount_pk': `gsiPk`,
-          '#gsi_itemType_viewCount_sk': `gsiSk`,
+          '#gsi_searchMetadata_orderByViewCount_pk': `gsiPk`,
+          '#gsi_searchMetadata_orderByViewCount_sk': `gsiSk`,
         },
         ExpressionAttributeValues: {
           ':newValue': targetItemStatistics.viewCount,

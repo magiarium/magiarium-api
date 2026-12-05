@@ -33,14 +33,15 @@ export const searchDraftItemMetadataEntities = async <
     // 検索用クエリの生成
     const command = {
       TableName: MAGIARIUM_TABLE_NAME,
-      IndexName: 'gsi_draft_updatedAt',
+      IndexName: 'gsi_searchDraftMetadata_orderByUpdatedAt',
       KeyConditionExpression:
-        '#gsi_draft_updatedAt_pk = :gsi_draft_updatedAt_pk_value',
+        '#gsi_searchDraftMetadata_orderByUpdatedAt_pk = :gsi_searchDraftMetadata_orderByUpdatedAt_pk_value',
       ExpressionAttributeNames: {
-        '#gsi_draft_updatedAt_pk': 'gsi_draft_updatedAt_pk',
+        '#gsi_searchDraftMetadata_orderByUpdatedAt_pk':
+          'gsi_searchDraftMetadata_orderByUpdatedAt_pk',
       },
       ExpressionAttributeValues: {
-        ':gsi_draft_updatedAt_pk_value': `DRAFT#${itemType}`,
+        ':gsi_searchDraftMetadata_orderByUpdatedAt_pk_value': `ITEMTYPE#${itemType}`,
       },
       ScanIndexForward: false,
     };

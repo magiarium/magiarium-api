@@ -60,10 +60,10 @@ export const putDraftItemData = async ({
           itemId,
           itemType,
           itemState: 'draft',
-          pk: `ITEM#${itemId}#DRAFT`,
-          sk: `METADATA#${itemType}`,
-          gsi_draft_updatedAt_pk: `DRAFT#${itemType}`,
-          gsi_draft_updatedAt_sk: `UPDATED_AT#${updatedAt}`,
+          pk: `ITEM#${itemId}#${itemType}`,
+          sk: `METADATA#DRAFT`,
+          gsi_searchDraftMetadata_orderByUpdatedAt_pk: `ITEMTYPE#${itemType}`,
+          gsi_searchDraftMetadata_orderByUpdatedAt_sk: `UPDATED_AT#${updatedAt}`,
         } as DraftItemMetadataEntity,
       });
       await dynamoDBDocumentClient.send(command);
