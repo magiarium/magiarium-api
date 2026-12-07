@@ -3,7 +3,7 @@ import { APIGatewayProxyResult } from 'aws-lambda';
 import { CustomError } from '../../common/custom-error';
 import { convertLambdaResponse } from '../../common/response';
 import { TO_SYSTEM_MESSAGE_ADDRESS } from '../../constants';
-import { getItemStatisticsAll } from '../../libs/db/get-item-statistics-all';
+import { getItemStatisticsAll } from '../../libs/db/get-item-statistics-entities';
 import { sendSystemMail } from '../../libs/ses/send-system-mail';
 import { syncViewCountToMetadata } from '../../services/sync-view-count-to-metadata';
 import { ApiResponseBase, ItemStaticsInfo } from '../../types/common';
@@ -23,86 +23,93 @@ type SyncViewCountsResponse = ApiResponseBase<SyncViewCountsResult>;
  * - 400: パラメータ不正
  * - 500: システムエラー
  */
-export const syncViewCount = async (): Promise<APIGatewayProxyResult> => {
-  let response: SyncViewCountsResponse;
-  try {
-    // DynamoDBから統計情報（ビューカウント）を全件取得
-    const getItemStatisticsAllResponse = await getItemStatisticsAll();
-    if (!getItemStatisticsAllResponse.body.success) {
-      throw new CustomError<SyncViewCountsResult>({
-        statusCode: getItemStatisticsAllResponse.statusCode,
-        body: getItemStatisticsAllResponse.body,
-      });
-    }
+export const syncViewCountHandler =
+  async (): Promise<APIGatewayProxyResult> => {
+    let response: SyncViewCountsResponse;
+    try {
+      // DynamoDBから統計情報（ビューカウント）を全件取得
+      const getItemStatisticsAllResponse = await getItemStatisticsAll();
+      if (!getItemStatisticsAllResponse.body.success) {
+        throw new CustomError<SyncViewCountsResult>({
+          statusCode: getItemStatisticsAllResponse.statusCode,
+          body: getItemStatisticsAllResponse.body,
+        });
+      }
+      const statistics = getItemStatisticsAllResponse.body.results.map(
+        (entity) => ({
+          itemId: entity.itemId,
+          itemType: entity.itemType,
+          viewCount: entity.viewCount,
+        })
+      );
 
-    // 各メタデータに対して最新のビューカウントを反映
-    const syncViewCountToMetadataResponse = await syncViewCountToMetadata(
-      getItemStatisticsAllResponse.body.results
-    );
-    if (!syncViewCountToMetadataResponse.body.success) {
-      throw new CustomError<SyncViewCountsResult>({
-        statusCode: syncViewCountToMetadataResponse.statusCode,
-        body: syncViewCountToMetadataResponse.body,
-      });
-    }
-    // 結果更新
-    const updatedItems: ItemStaticsInfo[] =
-      syncViewCountToMetadataResponse.body.results.updated;
-    const failureItems: ErrorDetail[] =
-      syncViewCountToMetadataResponse.body.results.failures;
-    // 結果通知
-    if (failureItems.length !== 0) {
-      await sendSystemMail({
-        toAddresses: [TO_SYSTEM_MESSAGE_ADDRESS],
-        title: '[バッチ処理完了通知]',
-        content: `
+      // 各メタデータに対して最新のビューカウントを反映
+      const syncViewCountToMetadataResponse =
+        await syncViewCountToMetadata(statistics);
+      if (!syncViewCountToMetadataResponse.body.success) {
+        throw new CustomError<SyncViewCountsResult>({
+          statusCode: syncViewCountToMetadataResponse.statusCode,
+          body: syncViewCountToMetadataResponse.body,
+        });
+      }
+      // 結果更新
+      const updatedItems: ItemStaticsInfo[] =
+        syncViewCountToMetadataResponse.body.results.updated;
+      const failureItems: ErrorDetail[] =
+        syncViewCountToMetadataResponse.body.results.failures;
+      // 結果通知
+      if (failureItems.length !== 0) {
+        await sendSystemMail({
+          toAddresses: [TO_SYSTEM_MESSAGE_ADDRESS],
+          title: '[バッチ処理完了通知]',
+          content: `
         ビューカウントの更新処理が完了しました。（更新失敗) \n
         【更新対象一覧】\n
         ${JSON.stringify(updatedItems)}\n
         【更新失敗対象一覧】\n
         ${JSON.stringify(failureItems)}
         `,
-      });
-      throw new CustomError<SyncViewCountsResult>({
-        statusCode: 500,
-        body: {
-          success: false,
-          error: {
-            message: '一部アイテムの閲覧数更新に失敗しました。',
-            details: failureItems,
+        });
+        throw new CustomError<SyncViewCountsResult>({
+          statusCode: 500,
+          body: {
+            success: false,
+            error: {
+              message: '一部アイテムの閲覧数更新に失敗しました。',
+              details: failureItems,
+            },
           },
-        },
+        });
+      }
+      await sendSystemMail({
+        toAddresses: [TO_SYSTEM_MESSAGE_ADDRESS],
+        title: '[バッチ処理完了通知]',
+        content: `ビューカウントの更新処理が完了しました。（更新成功）\n【更新対象一覧】\n${JSON.stringify(updatedItems)}`,
       });
-    }
-    await sendSystemMail({
-      toAddresses: [TO_SYSTEM_MESSAGE_ADDRESS],
-      title: '[バッチ処理完了通知]',
-      content: `ビューカウントの更新処理が完了しました。（更新成功）\n【更新対象一覧】\n${JSON.stringify(updatedItems)}`,
-    });
-    // 全件成功した場合のみ成功扱い
-    response = {
-      statusCode: 200,
-      body: {
-        success: true,
-        results: undefined,
-      },
-    };
-  } catch (error) {
-    if (error instanceof CustomError) {
-      response = error;
-    } else {
+      // 全件成功した場合のみ成功扱い
       response = {
-        statusCode: 500,
+        statusCode: 200,
         body: {
-          success: false,
-          error: {
-            message: '予期せぬエラー',
-          },
+          success: true,
+          results: undefined,
         },
       };
+    } catch (error) {
+      if (error instanceof CustomError) {
+        response = error;
+      } else {
+        response = {
+          statusCode: 500,
+          body: {
+            success: false,
+            error: {
+              message: '予期せぬエラー',
+            },
+          },
+        };
+      }
+      // EventBridge的に失敗扱いにするため、レスポンスではなく例外を投げる
+      throw Error('予期せぬエラーで更新処理に失敗しました。');
     }
-    // EventBridge的に失敗扱いにするため、レスポンスではなく例外を投げる
-    throw Error('予期せぬエラーで更新処理に失敗しました。');
-  }
-  return convertLambdaResponse<SyncViewCountsResult>()(response);
-};
+    return convertLambdaResponse<SyncViewCountsResult>()(response);
+  };

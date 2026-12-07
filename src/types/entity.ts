@@ -4,6 +4,8 @@ import {
   ItemMetadata,
   ItemType,
   MemberId,
+  MemberMessage,
+  MemberProfile,
   MessageId,
 } from '@magiarium/structure';
 import { ZeroPadNumber } from './common';
@@ -75,7 +77,7 @@ export type DraftItemMetadataEntity<T extends ItemType = ItemType> =
 /**
  * メンバープロフィールEntity
  */
-export type Member = {
+export type MemberProfileEntity = MemberProfile & {
   pk: `MEMBER#${MemberId}`;
 
   sk: `PROFILE`;
@@ -86,7 +88,7 @@ export type Member = {
 /**
  * メンバーメッセージEntity
  */
-export type MemberMessage = {
+export type MemberMessageEntity = MemberMessage & {
   pk: `MEMBER#${MemberId}`;
 
   sk: `MESSAGE#${MessageId}`;

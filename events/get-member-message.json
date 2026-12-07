@@ -1,0 +1,7 @@
+{
+  "httpMethod": "GET",
+  "path": "/member/{memberId}/message",
+  "pathParameters": {
+    "memberId": "9dryavka"
+  }
+}

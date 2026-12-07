@@ -23,7 +23,7 @@ type SaveDraftItemDataResponse = ApiResponseBase<SaveDraftItemDataResult>;
  * - 400: パラメータ不正
  * - 500: システムエラー
  */
-export const saveDraftItemData = async (
+export const saveDraftItemDataHandler = async (
   event: APIGatewayProxyEvent
 ): Promise<APIGatewayProxyResult> => {
   let response: SaveDraftItemDataResponse;

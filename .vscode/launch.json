@@ -181,6 +181,82 @@
           "DYNAMODB_ENDPOINT": "https://dynamodb.ap-northeast-1.amazonaws.com"
         }
       }
+    },
+    {
+      "type": "aws-sam",
+      "request": "direct-invoke",
+      "name": "メンバープロフィール登録処理",
+      "invokeTarget": {
+        "target": "template",
+        "templatePath": "${workspaceFolder}/template.yaml",
+        "logicalId": "PutMemberProfileFunction"
+      },
+      "lambda": {
+        "payload": {
+          "path": "${workspaceFolder}/events/put-member-profile.json"
+        },
+        "environmentVariables": {
+          "MAGIARIUM_TABLE_NAME": "magiarium_db_dev",
+          "DYNAMODB_ENDPOINT": "https://dynamodb.ap-northeast-1.amazonaws.com"
+        }
+      }
+    },
+    {
+      "type": "aws-sam",
+      "request": "direct-invoke",
+      "name": "メンバーメッセージ投稿",
+      "invokeTarget": {
+        "target": "template",
+        "templatePath": "${workspaceFolder}/template.yaml",
+        "logicalId": "PostMemberMessageFunction"
+      },
+      "lambda": {
+        "payload": {
+          "path": "${workspaceFolder}/events/post-member-message.json"
+        },
+        "environmentVariables": {
+          "MAGIARIUM_TABLE_NAME": "magiarium_db_dev",
+          "DYNAMODB_ENDPOINT": "https://dynamodb.ap-northeast-1.amazonaws.com"
+        }
+      }
+    },
+    {
+      "type": "aws-sam",
+      "request": "direct-invoke",
+      "name": "メンバーメッセージ取得",
+      "invokeTarget": {
+        "target": "template",
+        "templatePath": "${workspaceFolder}/template.yaml",
+        "logicalId": "GetMemberMessageFunction"
+      },
+      "lambda": {
+        "payload": {
+          "path": "${workspaceFolder}/events/get-member-message.json"
+        },
+        "environmentVariables": {
+          "MAGIARIUM_TABLE_NAME": "magiarium_db_dev",
+          "DYNAMODB_ENDPOINT": "https://dynamodb.ap-northeast-1.amazonaws.com"
+        }
+      }
+    },
+    {
+      "type": "aws-sam",
+      "request": "direct-invoke",
+      "name": "メンバー取得",
+      "invokeTarget": {
+        "target": "template",
+        "templatePath": "${workspaceFolder}/template.yaml",
+        "logicalId": "GetMembersFunction"
+      },
+      "lambda": {
+        "payload": {
+          "path": "${workspaceFolder}/events/get-members.json"
+        },
+        "environmentVariables": {
+          "MAGIARIUM_TABLE_NAME": "magiarium_db_dev",
+          "DYNAMODB_ENDPOINT": "https://dynamodb.ap-northeast-1.amazonaws.com"
+        }
+      }
     }
   ]
 }

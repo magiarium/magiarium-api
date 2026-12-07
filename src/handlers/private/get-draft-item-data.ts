@@ -24,7 +24,7 @@ type GetEditItemDataResponse = ApiResponseBase<GetDraftItemDataResult>;
  * - 404: 検索結果なし
  * - 500: システムエラー
  */
-export const getEditItemData = async (
+export const getEditItemDataHandler = async (
   event: APIGatewayProxyEvent
 ): Promise<APIGatewayProxyResult> => {
   let response: GetEditItemDataResponse;

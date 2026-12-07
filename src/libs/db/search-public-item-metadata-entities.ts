@@ -3,7 +3,7 @@ import {
   ApiResultBase,
   ItemType,
   LastEvaluatedKey,
-  OrderByType,
+  MetadataOrderByType,
 } from '@magiarium/structure';
 import { CustomError } from '../../common/custom-error';
 import { MAGIARIUM_TABLE_NAME } from '../../constants';
@@ -41,7 +41,7 @@ export const searchPublicItemMetadataEntities = async <
   lastEvaluatedKey,
 }: {
   itemType: T;
-  orderBy?: OrderByType;
+  orderBy?: MetadataOrderByType;
   limit?: string | number;
   lastEvaluatedKey?: LastEvaluatedKey;
 }): Promise<SearchPublicItemMetadataEntitiesResponse<T>> => {
@@ -118,7 +118,7 @@ export const searchPublicItemMetadataEntities = async <
               {
                 field: 'searchPublicItemMetadataEntities',
                 errorType: 'NOT_FOUND',
-                issue: `対象アイテムが見つかりません。itemType=[${itemType}], lastEvaluatedKey=[${lastEvaluatedKey}]`,
+                issue: `対象アイテムが見つかりません。itemType=[${itemType}], lastEvaluatedKey=[${JSON.stringify(lastEvaluatedKey)}]`,
               },
             ],
           },
@@ -135,7 +135,10 @@ export const searchPublicItemMetadataEntities = async <
         results,
       },
     };
-  } catch {
+  } catch (error) {
+    if (error instanceof CustomError) {
+      return error;
+    }
     return {
       statusCode: 500,
       body: {

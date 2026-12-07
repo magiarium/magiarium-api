@@ -26,7 +26,7 @@ type GetPublicItemMetadataListResponse =
  * - 404: 検索結果なし
  * - 500: システムエラー
  */
-export const getPublicItemMetadataList = async (
+export const getPublicItemMetadataListHandler = async (
   event: APIGatewayProxyEvent
 ): Promise<APIGatewayProxyResult> => {
   let result: GetPublicItemMetadataListResponse;

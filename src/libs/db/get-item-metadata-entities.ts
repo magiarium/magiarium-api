@@ -117,7 +117,10 @@ export const getItemMetadataEntities = async <
         results,
       },
     };
-  } catch {
+  } catch (error) {
+    if (error instanceof CustomError) {
+      return error;
+    }
     return {
       statusCode: 500,
       body: {

@@ -32,7 +32,7 @@ type PublishDraftItemDataResponse = ApiResponseBase<PublishDraftItemDataResult>;
  * - 400: パラメータ不正
  * - 500: 予期せぬエラー
  */
-export const publishDraftItemData = async (
+export const publishDraftItemDataHandler = async (
   event: APIGatewayProxyEvent
 ): Promise<APIGatewayProxyResult> => {
   let response: PublishDraftItemDataResponse;

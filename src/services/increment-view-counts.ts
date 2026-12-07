@@ -1,8 +1,8 @@
 import { UpdateCommand } from '@aws-sdk/lib-dynamodb';
 import { ApiResultBase, ItemId, ItemType } from '@magiarium/structure';
-import { MAGIARIUM_TABLE_NAME } from '../../constants';
-import { ApiResponseBase } from '../../types/common';
-import { dynamoDBDocumentClient } from './client';
+import { MAGIARIUM_TABLE_NAME } from '../constants';
+import { dynamoDBDocumentClient } from '../libs/db/client';
+import { ApiResponseBase } from '../types/common';
 
 /**
  * DynamoDBのアイテム統計情報のビューカウントをインクリメントする

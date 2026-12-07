@@ -25,7 +25,7 @@ type GetDraftItemMetadataListResponse =
  * - 404: 検索結果なし
  * - 500: 予期せぬエラー
  */
-export const getDraftItemMetadataList = async (
+export const getDraftItemMetadataListHandler = async (
   event: APIGatewayProxyEvent
 ): Promise<APIGatewayProxyResult> => {
   let response: GetDraftItemMetadataListResponse;

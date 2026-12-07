@@ -16,6 +16,15 @@ export const validateResources = async (
   resources: ExtractedResource[]
 ): Promise<ValidateResourceResponse> => {
   try {
+    if (resources.length === 0) {
+      return {
+        statusCode: 200,
+        body: {
+          success: true,
+          results: undefined,
+        },
+      };
+    }
     const resouceValidateResult = await Promise.all(
       resources.map(async (resource) => {
         const response = await checkS3ObjectExists(resource.resourcePath);

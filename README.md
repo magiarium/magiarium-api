@@ -6,33 +6,40 @@
 
 ## API機能一覧
 
-| 機能概要             | パス                             | HTTPメソッド | 認証    | クエリパラメータ                                       | ボディ     |
-| -------------------- | -------------------------------- | ------------ | ------- | ------------------------------------------------------ | ---------- |
-| データ削除           | /item/{itemType}/draft/{itemId}  | DELETE       | Cognito | —                                                      | —          |
-| 下書きデータ一覧取得 | /item/{itemType}/draft           | GET          | Cognito | —                                                      | —          |
-| 公開データ一覧取得   | /item/{itemType}/public          | GET          | -       | `orderBy`, `limit`, `lastEvaluatedKey`, <br> `itemIds` | —          |
-| 下書きデータ取得     | /item/{itemType}/draft/{itemId}  | GET          | Cognito | —                                                      | —          |
-| 公開データ取得       | /item/{itemType}/public/{itemId} | GET          | -       | —                                                      | —          |
-| 下書きデータ保存     | /item/{itemType}/draft/{itemId}  | PUT          | Cognito | —                                                      | `itemData` |
-| 下書きデータ公開     | /item/{itemType}/public/{itemId} | POST         | Cognito | —                                                      | —          |
-| 閲覧数反映           | /sync/statistics                 | POST         | Cognito | —                                                      | —          |
+| 機能概要               | パス                             | HTTPメソッド | 認証    | クエリパラメータ                                             | ボディ          |
+| ---------------------- | -------------------------------- | ------------ | ------- | ------------------------------------------------------------ | --------------- |
+| データ削除             | /item/{itemType}/draft/{itemId}  | DELETE       | Cognito | —                                                            | —               |
+| 下書きデータ一覧取得   | /item/{itemType}/draft           | GET          | Cognito | —                                                            | —               |
+| 公開データ一覧取得     | /item/{itemType}/public          | GET          | -       | `orderBy`, `limit`, `lastEvaluatedKey`, <br> `itemIds`       | —               |
+| 下書きデータ取得       | /item/{itemType}/draft/{itemId}  | GET          | Cognito | —                                                            | —               |
+| 公開データ取得         | /item/{itemType}/public/{itemId} | GET          | -       | —                                                            | —               |
+| 下書きデータ保存       | /item/{itemType}/draft/{itemId}  | PUT          | Cognito | —                                                            | `itemData`      |
+| 下書きデータ公開       | /item/{itemType}/public/{itemId} | POST         | Cognito | —                                                            | —               |
+| 閲覧数反映             | /sync/statistics                 | POST         | Cognito | —                                                            | —               |
+| メンバー登録           | /member/{memberId}/profile       | PUT          | Cognito | —                                                            | `memberProfile` |
+| メンバーメッセージ投稿 | /member/{memberId}/message       | POST         | Cognito | —                                                            | `message`       |
+| メンバーメッセージ取得 | /member/{memberId}/message       | GET          | Cognito | `orderBy`, `limit`, `lastEvaluatedKey`, `prevAccessDateTime` | —               |
+| メンバー取得           | /member                          | GET          | Cognito | -                                                            | —               |
 
 ### クエリパラメータ
 
-| パラメータ       | 型     | 説明                                                                       | 例                                        |
-| ---------------- | ------ | -------------------------------------------------------------------------- | ----------------------------------------- |
-| orderBy          | string | 並び順                                                                     | "published_at_desc", "view_count_asc"     |
-| limit            | number | 取得件数上限(DynamoDBの仕様的に上限100件)                                  | 10                                        |
-| lastEvaluatedKey | string | 次ページ取得用カーソル。前回レスポンスの `lastEvaluatedKey` を指定します。 | `{"pk":"","sk":"","gsiPk":"","gsiSk":""}` |
-| itemIds          | string | アイテムID一覧(,で複数指定可)                                              | "21120903000000, 21120903000001"          |
+| パラメータ         | 型     | 説明                                                                       | 例                                        |
+| ------------------ | ------ | -------------------------------------------------------------------------- | ----------------------------------------- |
+| orderBy            | string | 並び順                                                                     | "published_at_desc", "view_count_asc"     |
+| limit              | number | 取得件数上限(DynamoDBの仕様的に上限100件)                                  | 10                                        |
+| lastEvaluatedKey   | string | 次ページ取得用カーソル。前回レスポンスの `lastEvaluatedKey` を指定します。 | `{"pk":"","sk":"","gsiPk":"","gsiSk":""}` |
+| itemIds            | string | アイテムID一覧(,で複数指定可)                                              | "21120903000000, 21120903000001"          |
+| prevAccessDateTime | string | 前回アクセスした日時                                                       | "21120903000000"                          |
 
 ### リクエストボディ
 
 `PUT /item/{itemType}/draft/{itemId}` では、リクエストボディに `itemData` を指定します。
 
-| パラメータ | 型     | 説明               |
-| ---------- | ------ | ------------------ |
-| itemData   | object | アイテムデータ本体 |
+| パラメータ    | 型     | 説明                                     |
+| ------------- | ------ | ---------------------------------------- |
+| itemData      | object | アイテムデータ本体                       |
+| memberProfile | object | メンバープロフィール本体(memberIdを除く) |
+| message       | object | メッセージ本体（TiptapJSON）             |
 
 ### 補足
 

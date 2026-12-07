@@ -23,7 +23,7 @@ type DeleteDraftItemDataResponse = ApiResponseBase<DeleteDraftItemDataResult>;
  * - 400: パラメータ不正
  * - 500: システムエラー
  */
-export const deleteDraftItemData = async (
+export const deleteDraftItemDataHandler = async (
   event: APIGatewayProxyEvent
 ): Promise<APIGatewayProxyResult> => {
   let response: DeleteDraftItemDataResponse;

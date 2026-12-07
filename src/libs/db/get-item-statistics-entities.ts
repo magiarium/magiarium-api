@@ -6,10 +6,11 @@ import {
 import { ApiResultBase } from '@magiarium/structure';
 import { CustomError } from '../../common/custom-error';
 import { MAGIARIUM_TABLE_NAME } from '../../constants';
-import { ApiResponseBase, ItemStaticsInfo } from '../../types/common';
+import { ApiResponseBase } from '../../types/common';
+import { ItemStatisticsEntity } from '../../types/entity';
 import { dynamoDBDocumentClient } from './client';
 
-type GetItemStatisticsEntitiesResult = ApiResultBase<ItemStaticsInfo[]>;
+type GetItemStatisticsEntitiesResult = ApiResultBase<ItemStatisticsEntity[]>;
 type GetItemStatisticsEntitiesResponse =
   ApiResponseBase<GetItemStatisticsEntitiesResult>;
 
@@ -28,7 +29,7 @@ export const getItemStatisticsAll =
     let lastEvaluatedKey: Record<string, NativeAttributeValue> | undefined =
       undefined;
     try {
-      const itemStatisticsList: ItemStaticsInfo[] = [];
+      const itemStatisticsList: ItemStatisticsEntity[] = [];
       while (true) {
         const command = {
           TableName: MAGIARIUM_TABLE_NAME,
@@ -48,13 +49,10 @@ export const getItemStatisticsAll =
         const response: QueryCommandOutput = await dynamoDBDocumentClient.send(
           new QueryCommand(command)
         );
-        response.Items?.forEach((item) => {
-          itemStatisticsList.push({
-            itemId: item.itemId,
-            itemType: item.itemType,
-            viewCount: item.viewCount,
-          });
-        });
+
+        itemStatisticsList.push(
+          ...((response.Items ?? []) as ItemStatisticsEntity[])
+        );
         lastEvaluatedKey = response.LastEvaluatedKey;
         if (!lastEvaluatedKey) {
           break;

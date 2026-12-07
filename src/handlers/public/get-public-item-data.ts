@@ -7,8 +7,8 @@ import {
 import type { APIGatewayProxyEvent, APIGatewayProxyResult } from 'aws-lambda';
 import { CustomError } from '../../common/custom-error';
 import { convertLambdaResponse } from '../../common/response';
-import { incrementViewCounts } from '../../libs/db/increment-view-counts';
 import { getItemData } from '../../services/get-item-data';
+import { incrementViewCounts } from '../../services/increment-view-counts';
 import type { ApiResponseBase } from '../../types/common';
 
 type GetPublicItemDataResponse = ApiResponseBase<GetPublicItemDataResult>;
@@ -25,7 +25,7 @@ type GetPublicItemDataResponse = ApiResponseBase<GetPublicItemDataResult>;
  * - 404: 検索結果なし
  * - 500: システムエラー
  */
-export const getPublicItemData = async (
+export const getPublicItemDataHandler = async (
   event: APIGatewayProxyEvent
 ): Promise<APIGatewayProxyResult> => {
   let response: GetPublicItemDataResponse;

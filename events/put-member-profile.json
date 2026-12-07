@@ -1,0 +1,8 @@
+{
+  "httpMethod": "PUT",
+  "path": "/member/{memberId}/profile",
+  "pathParameters": {
+    "memberId": "9dryavka"
+  },
+  "body": ""
+}
