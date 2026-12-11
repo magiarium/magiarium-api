@@ -29,7 +29,7 @@ export const putS3Object = async ({
       statusCode: 200,
       body: {
         success: true,
-        results: undefined,
+        data: undefined,
       },
     };
   } catch {
@@ -39,10 +39,10 @@ export const putS3Object = async ({
         success: false,
         error: {
           message: 'S3オブジェクト保存エラー',
+          type: 'SYSTEM_ERROR',
           details: [
             {
               field: 'putS3Object',
-              errorType: 'SYSTEM_ERROR',
               issue: `対象オブジェクトのアップロードに失敗しました。 path=[${path}].`,
             },
           ],

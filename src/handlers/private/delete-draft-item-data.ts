@@ -2,6 +2,7 @@ import {
   DeleteDraftItemDataRequest,
   DeleteDraftItemDataResult,
   ITEM_ID_PATTERN,
+  ITEM_TYPE,
 } from '@magiarium/structure';
 import { APIGatewayProxyEvent, APIGatewayProxyResult } from 'aws-lambda';
 import { CustomError } from '../../common/custom-error';
@@ -22,7 +23,7 @@ type DeleteDraftItemDataResponse = ApiResponseBase<DeleteDraftItemDataResult>;
  * - 400: パラメータ不正
  * - 500: システムエラー
  */
-export const deleteDraftItemData = async (
+export const deleteDraftItemDataHandler = async (
   event: APIGatewayProxyEvent
 ): Promise<APIGatewayProxyResult> => {
   let response: DeleteDraftItemDataResponse;
@@ -36,10 +37,10 @@ export const deleteDraftItemData = async (
           success: false,
           error: {
             message: '内部エラーが発生しました。',
+            type: 'PARAMETER_ERROR',
             details: [
               {
                 field: 'event.pathParameters',
-                errorType: 'SYSTEM_ERROR',
                 issue: 'パスパラメータが取得できませんでした。',
               },
             ],
@@ -56,10 +57,10 @@ export const deleteDraftItemData = async (
           success: false,
           error: {
             message: `不正なリクエスト`,
+            type: 'PARAMETER_ERROR',
             details: [
               {
                 field: `event.pathParameters.itemId`,
-                errorType: 'VALIDATION_ERROR',
                 issue: `アイテムIDの形式が不正です。itemId=[${itemId}].`,
               },
             ],
@@ -68,17 +69,17 @@ export const deleteDraftItemData = async (
       });
     }
     const itemType = params?.itemType;
-    if (!['blog', 'illust', 'novel'].includes(itemType)) {
+    if (!ITEM_TYPE.includes(itemType)) {
       throw new CustomError<DeleteDraftItemDataResult>({
         statusCode: 400,
         body: {
           success: false,
           error: {
             message: `不正なリクエスト`,
+            type: 'PARAMETER_ERROR',
             details: [
               {
                 field: 'request.params.itemType',
-                errorType: 'BUSINESS_ERROR',
                 issue: `アイテムタイプはblog、illust、novelのいずれかを指定してください。：現在のリクエスト=[${itemType}]`,
               },
             ],
@@ -102,7 +103,7 @@ export const deleteDraftItemData = async (
       statusCode: 200,
       body: {
         success: true,
-        results: undefined,
+        data: undefined,
       },
     };
   } catch (error) {
@@ -115,6 +116,7 @@ export const deleteDraftItemData = async (
         success: false,
         error: {
           message: '予期せぬエラー',
+          type: 'SYSTEM_ERROR',
         },
       },
     };

@@ -42,15 +42,14 @@ export const deleteDraftItemData = async ({
       new DeleteCommand({
         TableName: MAGIARIUM_TABLE_NAME,
         Key: {
-          pk: `ITEM#${itemId}#DRAFT`,
-          sk: `METADATA#${itemType}`,
+          pk: `ITEM#${itemId}#${itemType}`,
+          sk: `METADATA#DRAFT`,
         },
       })
     );
   } catch {
     failures.push({
       field: 'deleteDraftItemData',
-      errorType: 'SYSTEM_ERROR',
       issue: '下書きメタデータの削除に失敗しました。',
     });
   }
@@ -62,12 +61,11 @@ export const deleteDraftItemData = async ({
   if (!listS3ObjectResponse.body.success) {
     failures.push({
       field: 'deleteDraftItemData',
-      errorType: 'SYSTEM_ERROR',
       issue: `削除用下書きファイルの一覧取得に失敗しました。path=[items/${itemType}/${itemId}/draft/].`,
     });
   } else {
     await Promise.all(
-      listS3ObjectResponse.body.results.map(async (path) => {
+      listS3ObjectResponse.body.data.map(async (path) => {
         const result = await deleteS3Object(path);
 
         if (!result.body.success && result.body.error.details) {
@@ -85,6 +83,7 @@ export const deleteDraftItemData = async ({
         error: {
           message:
             '削除処理に失敗しました。一部ゴミデータが残っている場合は手動で削除してください。',
+          type: 'SYSTEM_ERROR',
           details: failures,
         },
       },
@@ -94,7 +93,7 @@ export const deleteDraftItemData = async ({
     statusCode: 200,
     body: {
       success: true,
-      results: undefined,
+      data: undefined,
     },
   };
 };

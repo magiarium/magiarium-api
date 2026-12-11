@@ -31,19 +31,19 @@ export const syncViewCountToMetadata = async (
       const command = {
         TableName: MAGIARIUM_TABLE_NAME,
         Key: {
-          pk: `ITEM#${targetItemStatistics.itemId}`,
-          sk: `METADATA#${targetItemStatistics.itemType}`,
+          pk: `ITEM#${targetItemStatistics.itemId}#${targetItemStatistics.itemType}`,
+          sk: `METADATA`,
         },
         UpdateExpression: `
             SET #attr = :newValue, 
-                #gsi_itemType_viewCount_pk = :gsiPk, 
-                #gsi_itemType_viewCount_sk = :gsiSk
+                #gsi_searchMetadata_orderByViewCount_pk = :gsiPk, 
+                #gsi_searchMetadata_orderByViewCount_sk = :gsiSk
             `,
         ConditionExpression: '#attr <> :newValue',
         ExpressionAttributeNames: {
           '#attr': 'viewCount',
-          '#gsi_itemType_viewCount_pk': `gsiPk`,
-          '#gsi_itemType_viewCount_sk': `gsiSk`,
+          '#gsi_searchMetadata_orderByViewCount_pk': `gsiPk`,
+          '#gsi_searchMetadata_orderByViewCount_sk': `gsiSk`,
         },
         ExpressionAttributeValues: {
           ':newValue': targetItemStatistics.viewCount,
@@ -61,7 +61,6 @@ export const syncViewCountToMetadata = async (
         // それ以外の場合はエラー登録
         failures.push({
           field: 'syncViewCountToMetadata',
-          errorType: 'SYSTEM_ERROR',
           issue: `メタデータの閲覧数更新に失敗しました。itemId=[${targetItemStatistics.itemId}], itemType=[${targetItemStatistics.itemType}]`,
         });
       }
@@ -76,6 +75,7 @@ export const syncViewCountToMetadata = async (
         success: false,
         error: {
           message: 'アイテムメタデータ閲覧数更新エラー',
+          type: 'SYSTEM_ERROR',
           details: failures,
         },
       },
@@ -87,7 +87,7 @@ export const syncViewCountToMetadata = async (
     statusCode: 200,
     body: {
       success: true,
-      results: {
+      data: {
         updated: updatedItemStatisticsList,
         failures: failures,
       },

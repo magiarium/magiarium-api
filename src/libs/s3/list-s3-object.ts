@@ -37,10 +37,10 @@ export const listS3Object = async (
           success: false,
           error: {
             message: '対象オブジェクトの取得に失敗しました。',
+            type: 'NOT_FOUND',
             details: [
               {
                 field: `listS3Object`,
-                errorType: 'BUSINESS_ERROR',
                 issue: `対象オブジェクトがS3バケットに存在しません。bucketName=[${MAGIARIUM_BUCKET_NAME}], path=[${path}].`,
               },
             ],
@@ -57,7 +57,7 @@ export const listS3Object = async (
       statusCode: 200,
       body: {
         success: true,
-        results: results,
+        data: results,
       },
     };
   } catch {
@@ -67,10 +67,10 @@ export const listS3Object = async (
         success: false,
         error: {
           message: '対象オブジェクトの取得に失敗しました。',
+          type: 'SYSTEM_ERROR',
           details: [
             {
               field: 'listS3Object',
-              errorType: 'SYSTEM_ERROR',
               issue: '予期せぬエラー',
             },
           ],

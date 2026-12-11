@@ -53,7 +53,7 @@ export const getItemContent = async <T extends ItemType = ItemType>({
 
     let itemContent: ItemContent<T>['content'];
     try {
-      itemContent = JSON.parse(getS3ObjectResponse.body.results);
+      itemContent = JSON.parse(getS3ObjectResponse.body.data);
     } catch {
       return {
         statusCode: 500,
@@ -61,10 +61,10 @@ export const getItemContent = async <T extends ItemType = ItemType>({
           success: false,
           error: {
             message: 'アイテムコンテンツの取得処理に失敗しました。',
+            type: 'SYSTEM_ERROR',
             details: [
               {
                 field: 'getItemContent',
-                errorType: 'SYSTEM_ERROR',
                 issue: `取得したアイテムコンテンツのJSONパースに失敗しました。`,
               },
             ],
@@ -77,7 +77,7 @@ export const getItemContent = async <T extends ItemType = ItemType>({
       statusCode: 200,
       body: {
         success: true,
-        results: itemContent,
+        data: itemContent,
       },
     };
   } catch {
@@ -87,10 +87,10 @@ export const getItemContent = async <T extends ItemType = ItemType>({
         success: false,
         error: {
           message: `アイテムコンテンツの取得処理に失敗しました。`,
+          type: 'SYSTEM_ERROR',
           details: [
             {
               field: 'getItemContent',
-              errorType: 'SYSTEM_ERROR',
               issue: `予期せぬエラー`,
             },
           ],

@@ -121,7 +121,7 @@ Resources:
   GetPublicItemMetadataListFunction:
     Type: AWS::Serverless::Function
     Properties:
-      Handler: get-public-item-metadata-list.getPublicItemMetadataList
+      Handler: get-public-item-metadata-list.getPublicItemMetadataListHandler
       Role: !Ref MagiariumApiUserRoleArn
       Events:
         MagiariumApiEvent:
@@ -141,11 +141,35 @@ Resources:
         EntryPoints:
           - src/handlers/public/get-public-item-metadata-list.ts
 
+  # 公開メタデータ一覧検索処理
+  SearchPublicItemMetadataListFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: search-public-item-metadata-list.searchPublicItemMetadataListHandler
+      Role: !Ref MagiariumApiUserRoleArn
+      Events:
+        MagiariumApiEvent:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref MagiariumApi
+            Path: /item/{itemType}/public/search
+            Method: GET
+            Auth:
+              Authorizer: NONE ## 公開APIは認証なし
+    Metadata:
+      BuildMethod: esbuild
+      BuildProperties:
+        Minify: true
+        Target: es2020
+        Sourcemap: true
+        EntryPoints:
+          - src/handlers/public/search-public-item-metadata-list.ts
+
   # 公開アイテム取得処理
   GetPublicItemDataFunction:
     Type: AWS::Serverless::Function
     Properties:
-      Handler: get-public-item-data.getPublicItemData
+      Handler: get-public-item-data.getPublicItemDataHandler
       Role: !Ref MagiariumApiUserRoleArn
       Events:
         MagiariumApiEvent:
@@ -169,7 +193,7 @@ Resources:
   DeleteDraftItemDataFunction:
     Type: AWS::Serverless::Function
     Properties:
-      Handler: delete-draft-item-data.deleteDraftItemData
+      Handler: delete-draft-item-data.deleteDraftItemDataHandler
       Role: !Ref MagiariumApiAdminRoleArn
       Events:
         MagiariumApiEvent:
@@ -187,18 +211,18 @@ Resources:
         EntryPoints:
           - src/handlers/private/delete-draft-item-data.ts
 
-  # 下書きアイテムメタデータ一覧取得処理
-  GetDraftItemMetadataListFunction:
+  # 下書きアイテムメタデータ一覧検索処理
+  SearchDraftItemMetadataListFunction:
     Type: AWS::Serverless::Function
     Properties:
-      Handler: get-draft-item-metadata-list.getDraftItemMetadataList
+      Handler: search-draft-item-metadata-list.searchDraftItemMetadataListHandler
       Role: !Ref MagiariumApiAdminRoleArn
       Events:
         MagiariumApiEvent:
           Type: HttpApi
           Properties:
             ApiId: !Ref MagiariumApi
-            Path: /item/{itemType}/draft
+            Path: /item/{itemType}/draft/search
             Method: GET
     Metadata:
       BuildMethod: esbuild
@@ -207,13 +231,13 @@ Resources:
         Target: es2020
         Sourcemap: true
         EntryPoints:
-          - src/handlers/private/get-draft-item-metadata-list.ts
+          - src/handlers/private/search-draft-item-metadata-list.ts
 
   # 下書きアイテム取得処理
   GetDraftItemDataFunction:
     Type: AWS::Serverless::Function
     Properties:
-      Handler: get-draft-item-data.getEditItemData
+      Handler: get-draft-item-data.getEditItemDataHandler
       Role: !Ref MagiariumApiAdminRoleArn
       Events:
         MagiariumApiEvent:
@@ -235,7 +259,7 @@ Resources:
   SaveDraftItemDataFunction:
     Type: AWS::Serverless::Function
     Properties:
-      Handler: save-draft-item-data.saveDraftItemData
+      Handler: save-draft-item-data.saveDraftItemDataHandler
       Role: !Ref MagiariumApiAdminRoleArn
       Events:
         MagiariumApiEvent:
@@ -257,7 +281,7 @@ Resources:
   PublishDraftItemDataFunction:
     Type: AWS::Serverless::Function
     Properties:
-      Handler: publish-draft-item-data.publishDraftItemData
+      Handler: publish-draft-item-data.publishDraftItemDataHandler
       Role: !Ref MagiariumApiAdminRoleArn
       Events:
         MagiariumApiEvent:
@@ -279,7 +303,7 @@ Resources:
   SyncViewCountFunction:
     Type: AWS::Serverless::Function
     Properties:
-      Handler: sync-view-count.syncViewCount
+      Handler: sync-view-count.syncViewCountHandler
       Role: !Ref MagiariumApiAdminRoleArn
       Environment:
         Variables:
@@ -314,3 +338,91 @@ Resources:
       Target:
         Arn: !GetAtt SyncViewCountFunction.Arn
         RoleArn: !Ref MagiariumApiAdminRoleArn
+  # メンバー登録ハンドラー
+  PutMemberProfileFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: put-member-profile.putMemberProfileHandler
+      Role: !Ref MagiariumApiAdminRoleArn
+      Events:
+        MagiariumApiEvent:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref MagiariumApi
+            Path: /member/{memberId}/profile
+            Method: PUT
+    Metadata:
+      BuildMethod: esbuild
+      BuildProperties:
+        Minify: true
+        Target: es2020
+        Sourcemap: true
+        EntryPoints:
+          - src/handlers/private/put-member-profile.ts
+  # メンバーメッセージ投稿ハンドラー
+  PostMemberMessageFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: post-member-message.postMemberMessageHandler
+      Role: !Ref MagiariumApiAdminRoleArn
+      Events:
+        MagiariumApiEvent:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref MagiariumApi
+            Path: /member/{memberId}/message
+            Method: POST
+    Metadata:
+      BuildMethod: esbuild
+      BuildProperties:
+        Minify: true
+        Target: es2020
+        Sourcemap: true
+        EntryPoints:
+          - src/handlers/private/post-member-message.ts
+  # メンバーメッセージ検索ハンドラー
+  SearchMemberMessageFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: search-member-message.searchMemberMessageHandler
+      Role: !Ref MagiariumApiUserRoleArn
+      Events:
+        MagiariumApiEvent:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref MagiariumApi
+            Path: /member/{memberId}/message/search
+            Method: GET
+            Auth:
+              Authorizer: NONE ## 公開APIは認証なし
+    Metadata:
+      BuildMethod: esbuild
+      BuildProperties:
+        Minify: true
+        Target: es2020
+        Sourcemap: true
+        EntryPoints:
+          - src/handlers/public/search-member-message.ts
+  # メンバー取得ハンドラー
+  GetMembersFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: get-members.getMembersHandler
+      Role: !Ref MagiariumApiUserRoleArn
+      Events:
+        MagiariumApiEvent:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref MagiariumApi
+            Path: /member
+            Method: GET
+            Auth:
+              Authorizer: NONE ## 公開APIは認証なし
+    Metadata:
+      BuildMethod: esbuild
+      BuildProperties:
+        Minify: true
+        Target: es2020
+        Sourcemap: true
+        EntryPoints:
+          - src/handlers/public/get-members.ts

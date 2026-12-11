@@ -1,7 +1,7 @@
 import {
-  GetDraftItemMetadataListRequest,
-  GetDraftItemMetadataListResult,
   ITEM_TYPE,
+  SearchDraftItemMetadataListRequest,
+  SearchDraftItemMetadataListResult,
 } from '@magiarium/structure';
 import { APIGatewayProxyEvent, APIGatewayProxyResult } from 'aws-lambda';
 import { CustomError } from '../../common/custom-error';
@@ -10,8 +10,8 @@ import { convertItemMetadataFromEntity } from '../../libs/convert-item-metadata-
 import { searchDraftItemMetadataEntities } from '../../libs/db/search-draft-item-metadata-entities';
 import { ApiResponseBase } from '../../types/common';
 
-type GetDraftItemMetadataListResponse =
-  ApiResponseBase<GetDraftItemMetadataListResult>;
+type SearchDraftItemMetadataListResponse =
+  ApiResponseBase<SearchDraftItemMetadataListResult>;
 
 /**
  * 下書きメタデータ一覧取得処理
@@ -25,23 +25,23 @@ type GetDraftItemMetadataListResponse =
  * - 404: 検索結果なし
  * - 500: 予期せぬエラー
  */
-export const getDraftItemMetadataList = async (
+export const searchDraftItemMetadataListHandler = async (
   event: APIGatewayProxyEvent
 ): Promise<APIGatewayProxyResult> => {
-  let response: GetDraftItemMetadataListResponse;
+  let response: SearchDraftItemMetadataListResponse;
   try {
     // 1.パラメータチェック
     if (event.pathParameters === undefined) {
-      throw new CustomError<GetDraftItemMetadataListResult>({
+      throw new CustomError<SearchDraftItemMetadataListResult>({
         statusCode: 500,
         body: {
           success: false,
           error: {
             message: '内部エラーが発生しました。',
+            type: 'PARAMETER_ERROR',
             details: [
               {
                 field: 'event.pathParameters',
-                errorType: 'SYSTEM_ERROR',
                 issue: 'パスパラメータが取得できませんでした。',
               },
             ],
@@ -50,19 +50,19 @@ export const getDraftItemMetadataList = async (
       });
     }
     const params =
-      event.pathParameters as GetDraftItemMetadataListRequest['params'];
+      event.pathParameters as SearchDraftItemMetadataListRequest['params'];
     const itemType = params?.itemType;
     if (!ITEM_TYPE.includes(itemType)) {
-      throw new CustomError<GetDraftItemMetadataListResult>({
+      throw new CustomError<SearchDraftItemMetadataListResult>({
         statusCode: 400,
         body: {
           success: false,
           error: {
             message: `不正なリクエスト`,
+            type: 'PARAMETER_ERROR',
             details: [
               {
                 field: `event.pathParameters.itemId`,
-                errorType: 'VALIDATION_ERROR',
                 issue: `不正なアイテム種別が指定されました。expected=[${ITEM_TYPE.join(',')}], actual=[${itemType}].`,
               },
             ],
@@ -76,19 +76,24 @@ export const getDraftItemMetadataList = async (
       await searchDraftItemMetadataEntities(itemType);
 
     if (!searchDraftItemMetadataEntitiesResponse.body.success) {
-      throw new CustomError<GetDraftItemMetadataListResult>(
+      throw new CustomError<SearchDraftItemMetadataListResult>(
         searchDraftItemMetadataEntitiesResponse
       );
     }
     // EntityをAPIレスポンス型に変換
-    const results = searchDraftItemMetadataEntitiesResponse.body.results.map(
-      (targetEntity) => convertItemMetadataFromEntity(targetEntity)
-    );
+    const itemMetadataList =
+      searchDraftItemMetadataEntitiesResponse.body.data.results.map(
+        (targetEntity) => convertItemMetadataFromEntity(targetEntity)
+      );
     response = {
       statusCode: 200,
       body: {
         success: true,
-        results,
+        data: {
+          results: itemMetadataList,
+          lastEvaluatedKey:
+            searchDraftItemMetadataEntitiesResponse.body.data.lastEvaluatedKey,
+        },
       },
     };
   } catch (error) {
@@ -101,9 +106,10 @@ export const getDraftItemMetadataList = async (
         success: false,
         error: {
           message: '予期せぬエラー',
+          type: 'SYSTEM_ERROR',
         },
       },
     };
   }
-  return convertLambdaResponse<GetDraftItemMetadataListResult>()(response);
+  return convertLambdaResponse<SearchDraftItemMetadataListResult>()(response);
 };

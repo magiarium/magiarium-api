@@ -1,8 +1,8 @@
 import { UpdateCommand } from '@aws-sdk/lib-dynamodb';
 import { ApiResultBase, ItemId, ItemType } from '@magiarium/structure';
-import { MAGIARIUM_TABLE_NAME } from '../../constants';
-import { ApiResponseBase } from '../../types/common';
-import { dynamoDBDocumentClient } from './client';
+import { MAGIARIUM_TABLE_NAME } from '../constants';
+import { dynamoDBDocumentClient } from '../libs/db/client';
+import { ApiResponseBase } from '../types/common';
 
 /**
  * DynamoDBのアイテム統計情報のビューカウントをインクリメントする
@@ -26,8 +26,8 @@ export const incrementViewCounts = async ({
     const comand = new UpdateCommand({
       TableName: MAGIARIUM_TABLE_NAME,
       Key: {
-        pk: `ITEM#${itemId}`,
-        sk: `STATISTICS#${itemType}`,
+        pk: `ITEM#${itemId}#${itemType}`,
+        sk: `STATISTICS`,
       },
       UpdateExpression:
         'SET viewCount = if_not_exists(viewCount, :zero) + :increment',
@@ -42,7 +42,7 @@ export const incrementViewCounts = async ({
       statusCode: 200,
       body: {
         success: true,
-        results: result.Attributes?.viewCount?.N
+        data: result.Attributes?.viewCount?.N
           ? Number(result.Attributes.viewCount.N)
           : 0,
       },
@@ -54,10 +54,10 @@ export const incrementViewCounts = async ({
         success: false,
         error: {
           message: 'ビューカウントの更新に失敗しました。',
+          type: 'SYSTEM_ERROR',
           details: [
             {
               field: 'incrementViewCounts',
-              errorType: 'SYSTEM_ERROR',
               issue: `予期せぬエラー`,
             },
           ],

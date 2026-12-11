@@ -1,5 +1,9 @@
 import { QueryCommand } from '@aws-sdk/lib-dynamodb';
-import { ApiResultBase, ItemType } from '@magiarium/structure';
+import {
+  ApiResultBase,
+  ItemType,
+  LastEvaluatedKey,
+} from '@magiarium/structure';
 import { CustomError } from '../../common/custom-error';
 import { MAGIARIUM_TABLE_NAME } from '../../constants';
 import { ApiResponseBase } from '../../types/common';
@@ -7,7 +11,10 @@ import { DraftItemMetadataEntity } from '../../types/entity';
 import { dynamoDBDocumentClient } from './client';
 
 type SearchDraftItemMetadataEntitiesResult<T extends ItemType = ItemType> =
-  ApiResultBase<DraftItemMetadataEntity<T>[]>;
+  ApiResultBase<{
+    results: DraftItemMetadataEntity<T>[];
+    lastEvaluatedKey: LastEvaluatedKey;
+  }>;
 
 type SearchDraftItemMetadataEntitiesResponse<T extends ItemType = ItemType> =
   ApiResponseBase<SearchDraftItemMetadataEntitiesResult<T>>;
@@ -33,14 +40,15 @@ export const searchDraftItemMetadataEntities = async <
     // 検索用クエリの生成
     const command = {
       TableName: MAGIARIUM_TABLE_NAME,
-      IndexName: 'gsi_draft_updatedAt',
+      IndexName: 'gsi_searchDraftMetadata_orderByUpdatedAt',
       KeyConditionExpression:
-        '#gsi_draft_updatedAt_pk = :gsi_draft_updatedAt_pk_value',
+        '#gsi_searchDraftMetadata_orderByUpdatedAt_pk = :gsi_searchDraftMetadata_orderByUpdatedAt_pk_value',
       ExpressionAttributeNames: {
-        '#gsi_draft_updatedAt_pk': 'gsi_draft_updatedAt_pk',
+        '#gsi_searchDraftMetadata_orderByUpdatedAt_pk':
+          'gsi_searchDraftMetadata_orderByUpdatedAt_pk',
       },
       ExpressionAttributeValues: {
-        ':gsi_draft_updatedAt_pk_value': `DRAFT#${itemType}`,
+        ':gsi_searchDraftMetadata_orderByUpdatedAt_pk_value': `ITEMTYPE#${itemType}`,
       },
       ScanIndexForward: false,
     };
@@ -49,43 +57,48 @@ export const searchDraftItemMetadataEntities = async <
       new QueryCommand(command)
     );
     if (!response?.Items) {
-      throw new CustomError<SearchDraftItemMetadataEntitiesResult>({
+      return {
         statusCode: 404,
         body: {
           success: false,
           error: {
             message: '下書きアイテムメタデータ取得エラー',
+            type: 'NOT_FOUND',
             details: [
               {
                 field: 'searchPublicItemMetadataEntities',
-                errorType: 'NOT_FOUND',
                 issue: `対象アイテムが見つかりません。itemType=[${itemType}].`,
               },
             ],
           },
         },
-      });
+      };
     }
-    const results = response.Items as DraftItemMetadataEntity<T>[];
 
     return {
       statusCode: 200,
       body: {
         success: true,
-        results,
+        data: {
+          results: response.Items as DraftItemMetadataEntity<T>[],
+          lastEvaluatedKey: response.LastEvaluatedKey ?? null,
+        },
       },
     };
-  } catch {
+  } catch (error) {
+    if (error instanceof CustomError) {
+      return error;
+    }
     return {
       statusCode: 500,
       body: {
         success: false,
         error: {
           message: '下書きアイテムメタデータ取得エラー',
+          type: 'SYSTEM_ERROR',
           details: [
             {
               field: 'searchDraftItemMetadataEntities',
-              errorType: 'SYSTEM_ERROR',
               issue: '予期せぬエラー',
             },
           ],

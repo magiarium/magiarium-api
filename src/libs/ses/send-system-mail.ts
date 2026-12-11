@@ -51,7 +51,7 @@ export const sendSystemMail = async ({
       statusCode: 200,
       body: {
         success: true,
-        results: undefined,
+        data: undefined,
       },
     };
   } catch {
@@ -61,6 +61,7 @@ export const sendSystemMail = async ({
         success: false,
         error: {
           message: 'メール送信処理エラー',
+          type: 'SYSTEM_ERROR',
         },
       },
     };

@@ -1,6 +1,5 @@
 import { TransactWriteCommand } from '@aws-sdk/lib-dynamodb';
 import { ApiResultBase, ItemMetadata } from '@magiarium/structure';
-import { CustomError } from '../common/custom-error';
 import { MAGIARIUM_TABLE_NAME } from '../constants';
 import { dynamoDBDocumentClient } from '../libs/db/client';
 import { ApiResponseBase } from '../types/common';
@@ -29,19 +28,18 @@ export const publishItemMetadata = async (
   const metadataEntity: PublicItemMetadataEntity<typeof itemType> = {
     // メタデータ本体
     ...toItemMetadata,
-    pk: `ITEM#${itemId}`,
-    sk: `METADATA#${itemType}`,
+    pk: `ITEM#${itemId}#${itemType}`,
+    sk: `METADATA`,
     // GSIも更新
-    gsi_itemType_publishedAt_pk: `ITEMTYPE#${itemType}`,
-    gsi_itemType_publishedAt_sk: `PUBLISHED_AT#${toItemMetadata.publishedAt}`,
+    gsi_searchMetadata_orderByPublishedAt_pk: `ITEMTYPE#${itemType}`,
+    gsi_serachMetadata_orderByPublishedAt_sk: `PUBLISHED_AT#${toItemMetadata.publishedAt}`,
 
     // メタデータ検索用
-    gsi_itemType_viewCount_pk: `ITEMTYPE#${itemType}`,
-    gsi_itemType_viewCount_sk: `VIEWCOUNTD#${toZeroPadNumber({
+    gsi_searchMetadata_orderByViewCount_pk: `ITEMTYPE#${itemType}`,
+    gsi_searchMetadata_orderByViewCount_sk: `VIEWCOUNTD#${toZeroPadNumber({
       number: toItemMetadata.viewCount,
     })}`,
   };
-  console.log(metadataEntity);
   transactItems.push({
     Put: {
       TableName: MAGIARIUM_TABLE_NAME,
@@ -53,19 +51,17 @@ export const publishItemMetadata = async (
     Update: {
       TableName: MAGIARIUM_TABLE_NAME,
       Key: {
-        pk: `ITEM#${itemId}`,
-        sk: `STATISTICS#${itemType}`,
+        pk: `ITEM#${itemId}#${itemType}`,
+        sk: `STATISTICS`,
       },
       UpdateExpression: `
       SET
         viewCount = if_not_exists(viewCount, :viewCount),
-        gsi_statistics_viewCount_pk = if_not_exists(gsi_statistics_viewCount_pk, :gsiPk),
-        gsi_statistics_viewCount_sk = if_not_exists(gsi_statistics_viewCount_sk, :gsiSk)
+        gsi_getStatistics_pk = if_not_exists(gsi_getStatistics_pk, :gsiPk)
     `,
       ExpressionAttributeValues: {
         ':viewCount': 0,
-        ':gsiPk': `STATISTICS#${itemType}`,
-        ':gsiSk': `ITEM#${itemId}`,
+        ':gsiPk': `STATISTICS`,
       },
     },
   });
@@ -79,25 +75,25 @@ export const publishItemMetadata = async (
       statusCode: 200,
       body: {
         success: true,
-        results: toItemMetadata,
+        data: toItemMetadata,
       },
     };
   } catch {
-    throw new CustomError<PublishItemMetadataResult>({
+    return {
       statusCode: 500,
       body: {
         success: false,
         error: {
           message: 'アイテムデータの公開処理に失敗しました。',
+          type: 'SYSTEM_ERROR',
           details: [
             {
               field: 'putPublicItemData',
-              errorType: 'SYSTEM_ERROR',
               issue: 'DB書き込みエラー',
             },
           ],
         },
       },
-    });
+    };
   }
 };

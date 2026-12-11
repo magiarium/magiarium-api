@@ -35,7 +35,7 @@ export const copyS3Object = async ({
       statusCode: 200,
       body: {
         success: true,
-        results: undefined,
+        data: undefined,
       },
     };
   } catch (error) {
@@ -49,10 +49,10 @@ export const copyS3Object = async ({
           success: false,
           error: {
             message: 'S3オブジェクトコピーエラー',
+            type: 'BUSINESS_ERROR',
             details: [
               {
                 field: `copyS3Object`,
-                errorType: 'BUSINESS_ERROR',
                 issue: `対象オブジェクトがS3バケットに存在しません。path=[${fromPath}]`,
               },
             ],
@@ -66,10 +66,10 @@ export const copyS3Object = async ({
         success: false,
         error: {
           message: 'S3オブジェクトコピーエラー',
+          type: 'SYSTEM_ERROR',
           details: [
             {
               field: `copyS3Object`,
-              errorType: 'SYSTEM_ERROR',
               issue: `予期せぬエラー`,
             },
           ],

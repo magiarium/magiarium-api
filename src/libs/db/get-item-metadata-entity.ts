@@ -5,7 +5,6 @@ import {
   ItemState,
   ItemType,
 } from '@magiarium/structure';
-import { CustomError } from '../../common/custom-error';
 import { MAGIARIUM_TABLE_NAME } from '../../constants';
 import type { ApiResponseBase } from '../../types/common';
 import {
@@ -54,55 +53,52 @@ export const getItemMetadataEntity = async <
     const command = new GetCommand({
       TableName: MAGIARIUM_TABLE_NAME,
       Key: {
-        pk: `ITEM#${itemId}${itemState === 'draft' ? '#DRAFT' : ''}`,
-        sk: `METADATA#${itemType}`,
+        pk: `ITEM#${itemId}#${itemType}`,
+        sk: `METADATA${itemState === 'draft' ? '#DRAFT' : ''}`,
       },
     });
     const response = await dynamoDBDocumentClient.send(command);
 
     if (!response.Item) {
-      throw new CustomError<GetItemMetadataEntityResult>({
+      return {
         statusCode: 404,
         body: {
           success: false,
           error: {
             message: 'アイテムメタデータ取得エラー',
+            type: 'NOT_FOUND',
             details: [
               {
                 field: 'getItemMetadataEntity',
-                errorType: 'NOT_FOUND',
                 issue: `対象アイテムが見つかりません。itemType=[${itemType}], itemState=[${itemState}], itemId=[${itemId}].`,
               },
             ],
           },
         },
-      });
+      };
     }
 
     return {
       statusCode: 200,
       body: {
         success: true,
-        results: response.Item as {
+        data: response.Item as {
           draft: DraftItemMetadataEntity<T>;
           public: PublicItemMetadataEntity<T>;
         }[U],
       },
     };
-  } catch (error) {
-    if (error instanceof CustomError) {
-      return error;
-    }
+  } catch {
     return {
       statusCode: 500,
       body: {
         success: false,
         error: {
           message: 'アイテムメタデータ取得エラー',
+          type: 'SYSTEM_ERROR',
           details: [
             {
               field: 'getItemMetadataEntity',
-              errorType: 'SYSTEM_ERROR',
               issue: '予期せぬエラー',
             },
           ],

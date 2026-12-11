@@ -23,7 +23,7 @@ type SaveDraftItemDataResponse = ApiResponseBase<SaveDraftItemDataResult>;
  * - 400: パラメータ不正
  * - 500: システムエラー
  */
-export const saveDraftItemData = async (
+export const saveDraftItemDataHandler = async (
   event: APIGatewayProxyEvent
 ): Promise<APIGatewayProxyResult> => {
   let response: SaveDraftItemDataResponse;
@@ -37,10 +37,10 @@ export const saveDraftItemData = async (
           success: false,
           error: {
             message: '内部エラーが発生しました。',
+            type: 'PARAMETER_ERROR',
             details: [
               {
-                field: 'event.pathParameters',
-                errorType: 'SYSTEM_ERROR',
+                field: 'saveDraftItemDataHandler',
                 issue: 'パスパラメータが取得できませんでした。',
               },
             ],
@@ -58,10 +58,10 @@ export const saveDraftItemData = async (
           success: false,
           error: {
             message: '不正なリクエスト',
+            type: 'PARAMETER_ERROR',
             details: [
               {
-                field: `event.pathParameters.itemId`,
-                errorType: 'VALIDATION_ERROR',
+                field: `saveDraftItemDataHandler`,
                 issue: `アイテムIDの形式が不正です。itemId=[${itemId}].`,
               },
             ],
@@ -77,10 +77,10 @@ export const saveDraftItemData = async (
           success: false,
           error: {
             message: '不正なリクエスト',
+            type: 'PARAMETER_ERROR',
             details: [
               {
-                field: `event.pathParameters.itemType`,
-                errorType: 'VALIDATION_ERROR',
+                field: `saveDraftItemDataHandler`,
                 issue: `不正なアイテム種別が指定されました。expected=[${ITEM_TYPE.join(',')}], actual=[${itemType}].`,
               },
             ],
@@ -95,10 +95,10 @@ export const saveDraftItemData = async (
           success: false,
           error: {
             message: '不正なリクエスト',
+            type: 'PARAMETER_ERROR',
             details: [
               {
                 field: `event.body`,
-                errorType: 'VALIDATION_ERROR',
                 issue: `リクエストボディは必須です。`,
               },
             ],
@@ -116,10 +116,10 @@ export const saveDraftItemData = async (
           success: false,
           error: {
             message: '不正なリクエスト',
+            type: 'PARAMETER_ERROR',
             details: [
               {
                 field: `event.body`,
-                errorType: 'VALIDATION_ERROR',
                 issue: `リクエストボディのJSONパースに失敗しました。`,
               },
             ],
@@ -142,7 +142,7 @@ export const saveDraftItemData = async (
       statusCode: 200,
       body: {
         success: true,
-        results: undefined,
+        data: undefined,
       },
     };
   } catch (error) {
@@ -155,6 +155,7 @@ export const saveDraftItemData = async (
           success: false,
           error: {
             message: '予期せぬエラー',
+            type: 'SYSTEM_ERROR',
           },
         },
       };

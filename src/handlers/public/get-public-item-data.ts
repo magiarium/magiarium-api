@@ -7,8 +7,8 @@ import {
 import type { APIGatewayProxyEvent, APIGatewayProxyResult } from 'aws-lambda';
 import { CustomError } from '../../common/custom-error';
 import { convertLambdaResponse } from '../../common/response';
-import { incrementViewCounts } from '../../libs/db/increment-view-counts';
 import { getItemData } from '../../services/get-item-data';
+import { incrementViewCounts } from '../../services/increment-view-counts';
 import type { ApiResponseBase } from '../../types/common';
 
 type GetPublicItemDataResponse = ApiResponseBase<GetPublicItemDataResult>;
@@ -25,7 +25,7 @@ type GetPublicItemDataResponse = ApiResponseBase<GetPublicItemDataResult>;
  * - 404: 検索結果なし
  * - 500: システムエラー
  */
-export const getPublicItemData = async (
+export const getPublicItemDataHandler = async (
   event: APIGatewayProxyEvent
 ): Promise<APIGatewayProxyResult> => {
   let response: GetPublicItemDataResponse;
@@ -39,10 +39,10 @@ export const getPublicItemData = async (
           success: false,
           error: {
             message: '内部エラーが発生しました。',
+            type: 'PARAMETER_ERROR',
             details: [
               {
-                field: 'event.pathParameters',
-                errorType: 'SYSTEM_ERROR',
+                field: 'getPublicItemDataHandler',
                 issue: 'パスパラメータが取得できませんでした。',
               },
             ],
@@ -59,10 +59,10 @@ export const getPublicItemData = async (
           success: false,
           error: {
             message: `不正なリクエスト`,
+            type: 'PARAMETER_ERROR',
             details: [
               {
-                field: 'event.pathParameters.itemId',
-                errorType: 'VALIDATION_ERROR',
+                field: 'getPublicItemDataHandler',
                 issue: `アイテムIDの形式が不正です。itemId=[${itemId}].`,
               },
             ],
@@ -78,10 +78,10 @@ export const getPublicItemData = async (
           success: false,
           error: {
             message: `不正なリクエスト`,
+            type: 'PARAMETER_ERROR',
             details: [
               {
-                field: 'event.pathParameters.itemType',
-                errorType: 'VALIDATION_ERROR',
+                field: 'getPublicItemDataHandler',
                 issue: `不正なアイテム種別が指定されました。expected=[${ITEM_TYPE.join(',')}], actual=[${itemType}].`,
               },
             ],
@@ -115,6 +115,7 @@ export const getPublicItemData = async (
           success: false,
           error: {
             message: '予期せぬエラー',
+            type: 'SYSTEM_ERROR',
           },
         },
       };

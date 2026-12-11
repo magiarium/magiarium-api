@@ -1,10 +1,11 @@
 {
   "httpMethod": "GET",
-  "path": "/item/{itemType}/public",
+  "path": "/item/{itemType}/public/search",
   "pathParameters": {
     "itemType": "blog"
   },
   "queryStringParameters": {
-    "itemIds": "20260303000000"
+    "orderBy": "published_at_desc",
+    "limit": 10
   }
 }

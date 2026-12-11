@@ -1,0 +1,12 @@
+{
+  "httpMethod": "GET",
+  "path": "/member/{memberId}/message/search",
+  "pathParameters": {
+    "memberId": "9dryavka"
+  },
+  "queryStringParameters": {
+    "limit": "3",
+    "prevAccessDateTime": "20261210111103",
+    "orderBy": "post_at_asc"
+  }
+}

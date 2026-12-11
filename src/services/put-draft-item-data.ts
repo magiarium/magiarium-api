@@ -6,7 +6,6 @@ import {
   ItemType,
 } from '@magiarium/structure';
 import dayjs from 'dayjs';
-import { CustomError } from '../common/custom-error';
 import { MAGIARIUM_TABLE_NAME } from '../constants';
 import { dynamoDBDocumentClient } from '../libs/db/client';
 import { putS3Object } from '../libs/s3/put-s3-object';
@@ -38,7 +37,6 @@ export const putDraftItemData = async ({
   itemType: ItemType;
   itemData: ItemData;
 }): Promise<PutDraftItemDataResponse> => {
-  let response: PutDraftItemDataResponse;
   try {
     const { content, ...metadata } = itemData;
     // 1．content → JSON化してS3アップロード
@@ -47,7 +45,7 @@ export const putDraftItemData = async ({
       body: JSON.stringify(content),
     });
     if (!putS3ObjectResponse.body.success) {
-      throw new CustomError<PutDraftItemDataResult>(putS3ObjectResponse);
+      return putS3ObjectResponse;
     }
 
     // 2．metadata → 下書き版のMetadataをDBに書き込み
@@ -60,52 +58,48 @@ export const putDraftItemData = async ({
           itemId,
           itemType,
           itemState: 'draft',
-          pk: `ITEM#${itemId}#DRAFT`,
-          sk: `METADATA#${itemType}`,
-          gsi_draft_updatedAt_pk: `DRAFT#${itemType}`,
-          gsi_draft_updatedAt_sk: `UPDATED_AT#${updatedAt}`,
+          pk: `ITEM#${itemId}#${itemType}`,
+          sk: `METADATA#DRAFT`,
+          gsi_searchDraftMetadata_orderByUpdatedAt_pk: `ITEMTYPE#${itemType}`,
+          gsi_searchDraftMetadata_orderByUpdatedAt_sk: `UPDATED_AT#${updatedAt}`,
         } as DraftItemMetadataEntity,
       });
       await dynamoDBDocumentClient.send(command);
     } catch {
-      throw new CustomError<PutDraftItemDataResult>({
+      return {
         statusCode: 500,
         body: {
           success: false,
           error: {
             message: '下書きメタデータ保存エラー',
+            type: 'SYSTEM_ERROR',
             details: [
               {
                 field: 'putItemData',
-                errorType: 'SYSTEM_ERROR',
                 issue: `下書きメタデータのDB保存に失敗しました。itemType=[${itemType}], itemId=[${itemId}].`,
               },
             ],
           },
         },
-      });
+      };
     }
-    response = {
+    return {
       statusCode: 200,
       body: {
         success: true,
-        results: undefined,
+        data: undefined,
       },
     };
-  } catch (error) {
-    if (error instanceof CustomError) {
-      response = error;
-    } else {
-      response = {
-        statusCode: 500,
-        body: {
-          success: false,
-          error: {
-            message: '予期せぬエラー',
-          },
+  } catch {
+    return {
+      statusCode: 500,
+      body: {
+        success: false,
+        error: {
+          message: '予期せぬエラー',
+          type: 'SYSTEM_ERROR',
         },
-      };
-    }
+      },
+    };
   }
-  return response;
 };

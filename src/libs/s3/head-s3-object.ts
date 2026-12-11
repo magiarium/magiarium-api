@@ -26,10 +26,10 @@ export const checkS3ObjectExists = async (
       statusCode: 200,
       body: {
         success: true,
-        results: undefined,
+        data: undefined,
       },
     };
-  } catch (error: unknown) {
+  } catch (error) {
     if (
       error instanceof S3ServiceException &&
       error.$metadata.httpStatusCode === 404
@@ -40,10 +40,10 @@ export const checkS3ObjectExists = async (
           success: false,
           error: {
             message: 'S3オブジェクト存在チェックエラー',
+            type: 'NOT_FOUND',
             details: [
               {
-                field: `s3`,
-                errorType: 'NOT_FOUND',
+                field: `checkS3ObjectExists`,
                 issue: `対象オブジェクトがS3バケット配下に存在しません。path=[${path}].`,
               },
             ],
@@ -55,7 +55,7 @@ export const checkS3ObjectExists = async (
       statusCode: 500,
       body: {
         success: false,
-        error: { message: '予期せぬエラー' },
+        error: { message: '予期せぬエラー', type: 'SYSTEM_ERROR' },
       },
     };
   }
