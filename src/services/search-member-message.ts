@@ -37,7 +37,7 @@ export const searchMemberMessage = async ({
   prevAccessDateTime,
 }: {
   memberId: MemberId;
-  limit?: number;
+  limit?: number | string;
   orderBy?: MessageOrderByType;
   lastEvaluatedKey?: LastEvaluatedKey;
   prevAccessDateTime?: DateTimeString;

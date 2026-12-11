@@ -42,7 +42,7 @@ export const searchMemberMessageEntities = async ({
   lastEvaluatedKey,
 }: {
   memberId: MemberId;
-  limit: number;
+  limit?: number | string;
   orderBy: MessageOrderByType;
   lastEvaluatedKey?: LastEvaluatedKey;
 }): Promise<SearchMemberMessageEntitiesResponse> => {
@@ -138,7 +138,7 @@ export const searchMemberMessageEntitiesByPrevAccessDateTime = async ({
   prevAccessDateTime,
 }: {
   memberId: MemberId;
-  limit?: number;
+  limit?: number | string;
   orderBy: MessageOrderByType;
   prevAccessDateTime?: DateTimeString;
 }): Promise<SearchMemberMessageEntitiesResponse> => {
@@ -158,7 +158,8 @@ export const searchMemberMessageEntitiesByPrevAccessDateTime = async ({
               ':sk': `POST_AT#${prevAccessDateTime}`,
             },
             ScanIndexForward: true,
-            Limit: limit,
+            Limit:
+              typeof limit === 'number' ? limit : parsePositiveInt(limit, 10),
           })
         : new QueryCommand({
             TableName: MAGIARIUM_TABLE_NAME,
@@ -173,7 +174,8 @@ export const searchMemberMessageEntitiesByPrevAccessDateTime = async ({
               ':sk': `POST_AT#${prevAccessDateTime}`,
             },
             ScanIndexForward: false,
-            Limit: limit,
+            Limit:
+              typeof limit === 'number' ? limit : parsePositiveInt(limit, 10),
           });
 
     const response: QueryCommandOutput =
@@ -207,7 +209,8 @@ export const searchMemberMessageEntitiesByPrevAccessDateTime = async ({
         },
       },
     };
-  } catch {
+  } catch (error) {
+    console.log(error);
     return {
       statusCode: 500,
       body: {
