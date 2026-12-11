@@ -36,10 +36,10 @@ export const putMemberProfileHandler = async (
           success: false,
           error: {
             message: '内部エラーが発生しました。',
+            type: 'PARAMETER_ERROR',
             details: [
               {
                 field: 'event.pathParameters',
-                errorType: 'SYSTEM_ERROR',
                 issue: 'パスパラメータが取得できませんでした。',
               },
             ],
@@ -55,10 +55,10 @@ export const putMemberProfileHandler = async (
           success: false,
           error: {
             message: '不正なリクエスト',
+            type: 'PARAMETER_ERROR',
             details: [
               {
                 field: `event.pathParameters.memberId`,
-                errorType: 'VALIDATION_ERROR',
                 issue: `メンバーIDは必須です。memberId=[${memberId}].`,
               },
             ],
@@ -74,10 +74,10 @@ export const putMemberProfileHandler = async (
           success: false,
           error: {
             message: '不正なリクエスト',
+            type: 'PARAMETER_ERROR',
             details: [
               {
                 field: `event.body`,
-                errorType: 'VALIDATION_ERROR',
                 issue: `リクエストボディは必須です。`,
               },
             ],
@@ -95,10 +95,10 @@ export const putMemberProfileHandler = async (
           success: false,
           error: {
             message: '不正なリクエスト',
+            type: 'PARAMETER_ERROR',
             details: [
               {
                 field: `event.body`,
-                errorType: 'VALIDATION_ERROR',
                 issue: `リクエストボディのJSONパースに失敗しました。`,
               },
             ],
@@ -117,6 +117,7 @@ export const putMemberProfileHandler = async (
           success: false,
           error: {
             message: '予期せぬエラー',
+            type: 'SYSTEM_ERROR',
           },
         },
       };

@@ -44,6 +44,7 @@ export const getMembersHandler = async (
           success: false,
           error: {
             message: '予期せぬエラー',
+            type: 'SYSTEM_ERROR',
           },
         },
       };

@@ -1,5 +1,9 @@
 import { QueryCommand } from '@aws-sdk/lib-dynamodb';
-import { ApiResultBase, ItemType } from '@magiarium/structure';
+import {
+  ApiResultBase,
+  ItemType,
+  LastEvaluatedKey,
+} from '@magiarium/structure';
 import { CustomError } from '../../common/custom-error';
 import { MAGIARIUM_TABLE_NAME } from '../../constants';
 import { ApiResponseBase } from '../../types/common';
@@ -7,7 +11,10 @@ import { DraftItemMetadataEntity } from '../../types/entity';
 import { dynamoDBDocumentClient } from './client';
 
 type SearchDraftItemMetadataEntitiesResult<T extends ItemType = ItemType> =
-  ApiResultBase<DraftItemMetadataEntity<T>[]>;
+  ApiResultBase<{
+    results: DraftItemMetadataEntity<T>[];
+    lastEvaluatedKey: LastEvaluatedKey;
+  }>;
 
 type SearchDraftItemMetadataEntitiesResponse<T extends ItemType = ItemType> =
   ApiResponseBase<SearchDraftItemMetadataEntitiesResult<T>>;
@@ -50,30 +57,32 @@ export const searchDraftItemMetadataEntities = async <
       new QueryCommand(command)
     );
     if (!response?.Items) {
-      throw new CustomError<SearchDraftItemMetadataEntitiesResult>({
+      return {
         statusCode: 404,
         body: {
           success: false,
           error: {
             message: '下書きアイテムメタデータ取得エラー',
+            type: 'NOT_FOUND',
             details: [
               {
                 field: 'searchPublicItemMetadataEntities',
-                errorType: 'NOT_FOUND',
                 issue: `対象アイテムが見つかりません。itemType=[${itemType}].`,
               },
             ],
           },
         },
-      });
+      };
     }
-    const results = response.Items as DraftItemMetadataEntity<T>[];
 
     return {
       statusCode: 200,
       body: {
         success: true,
-        results,
+        data: {
+          results: response.Items as DraftItemMetadataEntity<T>[],
+          lastEvaluatedKey: response.LastEvaluatedKey ?? null,
+        },
       },
     };
   } catch (error) {
@@ -86,10 +95,10 @@ export const searchDraftItemMetadataEntities = async <
         success: false,
         error: {
           message: '下書きアイテムメタデータ取得エラー',
+          type: 'SYSTEM_ERROR',
           details: [
             {
               field: 'searchDraftItemMetadataEntities',
-              errorType: 'SYSTEM_ERROR',
               issue: '予期せぬエラー',
             },
           ],

@@ -1,12 +1,10 @@
 import { TransactWriteCommand } from '@aws-sdk/lib-dynamodb';
 import {
-  CustomError,
   extractTiptapResources,
   getNowDateTimeString,
   MemberId,
   Message,
   PostMemberMessageResult,
-  PutMemberProfileResult,
   validateMemberMessage,
 } from '@magiarium/structure';
 import { MAGIARIUM_TABLE_NAME } from '../constants';
@@ -45,6 +43,7 @@ export const postMemberMessage = async ({
           success: false,
           error: {
             message: 'メッセージのバリデーションチェックに失敗しました。',
+            type: 'VALIDATION_ERROR',
             details: validateResult.error.details,
           },
         },
@@ -53,10 +52,10 @@ export const postMemberMessage = async ({
     const resources = extractTiptapResources(message);
     const validateResourcesResult = await validateResources(resources);
     if (validateResourcesResult.statusCode !== 200) {
-      throw new CustomError<PutMemberProfileResult>({
+      return {
         statusCode: validateResourcesResult.statusCode,
         body: validateResourcesResult.body,
-      });
+      };
     }
 
     try {
@@ -93,28 +92,28 @@ export const postMemberMessage = async ({
 
       await dynamoDBDocumentClient.send(command);
     } catch {
-      throw new CustomError<PutMemberProfileResult>({
+      return {
         statusCode: 500,
         body: {
           success: false,
           error: {
             message: 'メッセージの保存に失敗しました。',
+            type: 'SYSTEM_ERROR',
             details: [
               {
-                field: 'putItemData',
-                errorType: 'SYSTEM_ERROR',
-                issue: `メンバープロフィールのDB保存に失敗しました。memberId=[${memberId}]. message=[${JSON.stringify(message)}].`,
+                field: 'postMemberMessage',
+                issue: `メンバーメッセージのDB保存に失敗しました。memberId=[${memberId}]. message=[${JSON.stringify(message)}].`,
               },
             ],
           },
         },
-      });
+      };
     }
     return {
       statusCode: 200,
       body: {
         success: true,
-        results: undefined,
+        data: undefined,
       },
     };
   } catch {
@@ -124,6 +123,7 @@ export const postMemberMessage = async ({
         success: false,
         error: {
           message: '予期せぬエラー',
+          type: 'SYSTEM_ERROR',
         },
       },
     };

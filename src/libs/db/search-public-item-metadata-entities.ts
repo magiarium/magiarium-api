@@ -5,7 +5,6 @@ import {
   LastEvaluatedKey,
   MetadataOrderByType,
 } from '@magiarium/structure';
-import { CustomError } from '../../common/custom-error';
 import { MAGIARIUM_TABLE_NAME } from '../../constants';
 import { ApiResponseBase } from '../../types/common';
 import { PublicItemMetadataEntity } from '../../types/entity';
@@ -13,7 +12,10 @@ import { parsePositiveInt } from '../../utils';
 import { dynamoDBDocumentClient } from './client';
 
 type SearchPublicItemMetadataEntitiesResult<T extends ItemType = ItemType> =
-  ApiResultBase<PublicItemMetadataEntity<T>[]>;
+  ApiResultBase<{
+    results: PublicItemMetadataEntity<T>[];
+    lastEvaluatedKey: LastEvaluatedKey;
+  }>;
 
 type SearchPublicItemMetadataEntitiesResponse<T extends ItemType = ItemType> =
   ApiResponseBase<SearchPublicItemMetadataEntitiesResult<T>>;
@@ -108,47 +110,45 @@ export const searchPublicItemMetadataEntities = async <
     );
 
     if (!response?.Items) {
-      throw new CustomError<SearchPublicItemMetadataEntitiesResult>({
+      return {
         statusCode: 404,
         body: {
           success: false,
           error: {
             message: '公開済みアイテムメタデータ取得エラー',
+            type: 'NOT_FOUND',
             details: [
               {
                 field: 'searchPublicItemMetadataEntities',
-                errorType: 'NOT_FOUND',
                 issue: `対象アイテムが見つかりません。itemType=[${itemType}], lastEvaluatedKey=[${JSON.stringify(lastEvaluatedKey)}]`,
               },
             ],
           },
         },
-      });
+      };
     }
-
-    const results = response.Items as PublicItemMetadataEntity<T>[];
 
     return {
       statusCode: 200,
       body: {
         success: true,
-        results,
+        data: {
+          results: response.Items as PublicItemMetadataEntity<T>[],
+          lastEvaluatedKey: response.LastEvaluatedKey ?? null,
+        },
       },
     };
-  } catch (error) {
-    if (error instanceof CustomError) {
-      return error;
-    }
+  } catch {
     return {
       statusCode: 500,
       body: {
         success: false,
         error: {
           message: '公開済みアイテムメタデータ取得エラー',
+          type: 'SYSTEM_ERROR',
           details: [
             {
               field: 'searchPublicItemMetadataEntities',
-              errorType: 'SYSTEM_ERROR',
               issue: '予期せぬエラー',
             },
           ],

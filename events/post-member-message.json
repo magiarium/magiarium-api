@@ -4,5 +4,5 @@
   "pathParameters": {
     "memberId": "9dryavka"
   },
-  "body": ""
+  "body": "{\"type\":\"doc\",\"content\":[{\"type\":\"paragraph\",\"attrs\":{\"textAlign\":null},\"content\":[{\"type\":\"text\",\"text\":\"テスト\"}]}]}"
 }

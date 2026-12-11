@@ -1,6 +1,5 @@
 import { TransactWriteCommand } from '@aws-sdk/lib-dynamodb';
 import { ApiResultBase, ItemMetadata } from '@magiarium/structure';
-import { CustomError } from '../common/custom-error';
 import { MAGIARIUM_TABLE_NAME } from '../constants';
 import { dynamoDBDocumentClient } from '../libs/db/client';
 import { ApiResponseBase } from '../types/common';
@@ -76,25 +75,25 @@ export const publishItemMetadata = async (
       statusCode: 200,
       body: {
         success: true,
-        results: toItemMetadata,
+        data: toItemMetadata,
       },
     };
   } catch {
-    throw new CustomError<PublishItemMetadataResult>({
+    return {
       statusCode: 500,
       body: {
         success: false,
         error: {
           message: 'アイテムデータの公開処理に失敗しました。',
+          type: 'SYSTEM_ERROR',
           details: [
             {
               field: 'putPublicItemData',
-              errorType: 'SYSTEM_ERROR',
               issue: 'DB書き込みエラー',
             },
           ],
         },
       },
-    });
+    };
   }
 };

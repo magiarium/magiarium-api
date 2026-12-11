@@ -46,10 +46,10 @@ export const publishDraftItemDataHandler = async (
           success: false,
           error: {
             message: '内部エラーが発生しました。',
+            type: 'PARAMETER_ERROR',
             details: [
               {
                 field: 'event.pathParameters',
-                errorType: 'SYSTEM_ERROR',
                 issue: 'パスパラメータが取得できませんでした。',
               },
             ],
@@ -67,10 +67,10 @@ export const publishDraftItemDataHandler = async (
           success: false,
           error: {
             message: '不正なリクエスト',
+            type: 'PARAMETER_ERROR',
             details: [
               {
                 field: `event.pathParameters.itemId`,
-                errorType: 'VALIDATION_ERROR',
                 issue: `アイテムIDの形式が不正です。itemId=[${itemId}].`,
               },
             ],
@@ -86,10 +86,10 @@ export const publishDraftItemDataHandler = async (
           success: false,
           error: {
             message: '不正なリクエスト',
+            type: 'PARAMETER_ERROR',
             details: [
               {
                 field: `event.pathParameters.itemId`,
-                errorType: 'VALIDATION_ERROR',
                 issue: `不正なアイテム種別が指定されました。expected=[${ITEM_TYPE.join(',')}], actual=[${itemType}].`,
               },
             ],
@@ -124,12 +124,12 @@ export const publishDraftItemDataHandler = async (
         body: getItemContentReponse.body,
       });
     }
-    const itemContent = getItemContentReponse.body.results;
+    const itemContent = getItemContentReponse.body.data;
 
     // 2.3 下書きデータを作成
     const draftItemData = {
       ...convertItemMetadataFromEntity(
-        getDraftItemMetadataEntityResponse.body.results
+        getDraftItemMetadataEntityResponse.body.data
       ),
       content: itemContent,
     };
@@ -148,7 +148,7 @@ export const publishDraftItemDataHandler = async (
 
     // 3.下書きデータのリソースファイル一覧を取得
     const extractedResources = extractItemResources({
-      ...getDraftItemMetadataEntityResponse.body.results,
+      ...getDraftItemMetadataEntityResponse.body.data,
       content: itemContent,
     });
 
@@ -183,10 +183,10 @@ export const publishDraftItemDataHandler = async (
     const toPublishItemData: ItemData = {
       ...draftItemData,
       viewCount: getPublicItemMetadataEntityResponse.body.success
-        ? getPublicItemMetadataEntityResponse.body.results?.viewCount
+        ? getPublicItemMetadataEntityResponse.body.data?.viewCount
         : draftItemData.viewCount,
       publishedAt: getPublicItemMetadataEntityResponse.body.success
-        ? getPublicItemMetadataEntityResponse.body.results.publishedAt
+        ? getPublicItemMetadataEntityResponse.body.data.publishedAt
         : nowDateTimeString,
       updatedAt: nowDateTimeString,
       itemState: 'public',
@@ -208,6 +208,7 @@ export const publishDraftItemDataHandler = async (
           success: false,
           error: {
             message: '予期せぬエラー',
+            type: 'SYSTEM_ERROR',
           },
         },
       };

@@ -1,6 +1,5 @@
 import { PutCommand } from '@aws-sdk/lib-dynamodb';
 import {
-  CustomError,
   extractMemberProfileResources,
   MemberProfile,
   PutMemberProfileResult,
@@ -32,26 +31,24 @@ export const putMemberProfile = async (
     // バリデートチェック
     const validateMemberProfileResult = validateMemberProfile(memberProfile);
     if (!validateMemberProfileResult.success) {
-      throw new CustomError<PutMemberProfileResult>({
+      return {
         statusCode: 400,
         body: {
           success: false,
           error: {
             message:
               'メンバープロフィールのバリデーションチェックに失敗しました。',
+            type: 'VALIDATION_ERROR',
             details: validateMemberProfileResult.error?.details,
           },
         },
-      });
+      };
     }
     // リソースチェック
     const resources = extractMemberProfileResources(memberProfile);
     const validateResourcesResult = await validateResources(resources);
     if (validateResourcesResult.statusCode !== 200) {
-      throw new CustomError<PutMemberProfileResult>({
-        statusCode: validateResourcesResult.statusCode,
-        body: validateResourcesResult.body,
-      });
+      return validateResourcesResult;
     }
 
     // 保存処理
@@ -70,28 +67,28 @@ export const putMemberProfile = async (
       });
       await dynamoDBDocumentClient.send(command);
     } catch {
-      throw new CustomError<PutMemberProfileResult>({
+      return {
         statusCode: 500,
         body: {
           success: false,
           error: {
             message: 'メンバープロフィール保存エラー',
+            type: 'SYSTEM_ERROR',
             details: [
               {
                 field: 'putItemData',
-                errorType: 'SYSTEM_ERROR',
                 issue: `メンバープロフィールのDB保存に失敗しました。memberProfile=[${JSON.stringify(memberProfile)}].`,
               },
             ],
           },
         },
-      });
+      };
     }
     return {
       statusCode: 200,
       body: {
         success: true,
-        results: undefined,
+        data: undefined,
       },
     };
   } catch {
@@ -101,6 +98,7 @@ export const putMemberProfile = async (
         success: false,
         error: {
           message: '予期せぬエラー',
+          type: 'SYSTEM_ERROR',
         },
       },
     };

@@ -42,7 +42,7 @@ export const incrementViewCounts = async ({
       statusCode: 200,
       body: {
         success: true,
-        results: result.Attributes?.viewCount?.N
+        data: result.Attributes?.viewCount?.N
           ? Number(result.Attributes.viewCount.N)
           : 0,
       },
@@ -54,10 +54,10 @@ export const incrementViewCounts = async ({
         success: false,
         error: {
           message: 'ビューカウントの更新に失敗しました。',
+          type: 'SYSTEM_ERROR',
           details: [
             {
               field: 'incrementViewCounts',
-              errorType: 'SYSTEM_ERROR',
               issue: `予期せぬエラー`,
             },
           ],

@@ -1,19 +1,18 @@
 import {
-  ApiResultBase,
   DateTimeString,
   LastEvaluatedKey,
   MemberId,
   MemberMessage,
   MessageOrderByType,
+  SearchMemberMessageResult,
 } from '@magiarium/structure';
 import {
-  getMemberMessageEntities,
-  getMemberMessageEntitiesByPrevAccessDateTime,
-} from '../libs/db/get-member-message-entities';
+  searchMemberMessageEntities,
+  searchMemberMessageEntitiesByPrevAccessDateTime,
+} from '../libs/db/search-member-message-entities';
 import { ApiResponseBase } from '../types/common';
 
-type GetMemberMessageResult = ApiResultBase<MemberMessage[]>;
-type GetMemberInfoResponse = ApiResponseBase<GetMemberMessageResult>;
+type SearchMemberMessageResponse = ApiResponseBase<SearchMemberMessageResult>;
 
 /**
  * メンバーメッセージ取得処理
@@ -30,7 +29,7 @@ type GetMemberInfoResponse = ApiResponseBase<GetMemberMessageResult>;
  * - 404: 検索結果なし
  * - 500: システムエラー
  */
-export const getMemberMessage = async ({
+export const searchMemberMessage = async ({
   memberId,
   limit = 10,
   orderBy = 'post_at_asc',
@@ -42,30 +41,31 @@ export const getMemberMessage = async ({
   orderBy?: MessageOrderByType;
   lastEvaluatedKey?: LastEvaluatedKey;
   prevAccessDateTime?: DateTimeString;
-}): Promise<GetMemberInfoResponse> => {
+}): Promise<SearchMemberMessageResponse> => {
   try {
-    const getMemberMessageEntitiesResponse = prevAccessDateTime
-      ? await getMemberMessageEntitiesByPrevAccessDateTime({
+    const searchMemberMessageEntitiesResponse = prevAccessDateTime
+      ? await searchMemberMessageEntitiesByPrevAccessDateTime({
           memberId,
           limit,
+          orderBy,
           prevAccessDateTime,
         })
-      : await getMemberMessageEntities({
+      : await searchMemberMessageEntities({
           memberId,
           limit,
           orderBy,
           lastEvaluatedKey,
         });
 
-    if (!getMemberMessageEntitiesResponse.body.success) {
+    if (!searchMemberMessageEntitiesResponse.body.success) {
       return {
-        statusCode: getMemberMessageEntitiesResponse.statusCode,
-        body: getMemberMessageEntitiesResponse.body,
+        statusCode: searchMemberMessageEntitiesResponse.statusCode,
+        body: searchMemberMessageEntitiesResponse.body,
       };
     }
 
     const memberMessages: MemberMessage[] =
-      getMemberMessageEntitiesResponse.body.results.map((entity) => ({
+      searchMemberMessageEntitiesResponse.body.data.results.map((entity) => ({
         memberId: entity.memberId,
         messageId: entity.messageId,
         content: entity.content,
@@ -79,10 +79,10 @@ export const getMemberMessage = async ({
           success: false,
           error: {
             message: 'メンバーメッセージの取得に失敗しました。',
+            type: 'NOT_FOUND',
             details: [
               {
                 field: 'getMemberMessage',
-                errorType: 'NOT_FOUND',
                 issue: `対象メンバーのメッセージが見つかりません。memberId=[${memberId}], orderBy=[${orderBy}], limit=[${limit}], lastEvaluatedKey=[${JSON.stringify(lastEvaluatedKey)}]`,
               },
             ],
@@ -94,7 +94,11 @@ export const getMemberMessage = async ({
       statusCode: 200,
       body: {
         success: true,
-        results: memberMessages,
+        data: {
+          results: memberMessages,
+          lastEvaluatedKey:
+            searchMemberMessageEntitiesResponse.body.data.lastEvaluatedKey,
+        },
       },
     };
   } catch {
@@ -104,10 +108,10 @@ export const getMemberMessage = async ({
         success: false,
         error: {
           message: 'メンバーメッセージの取得に失敗しました。',
+          type: 'SYSTEM_ERROR',
           details: [
             {
               field: 'getMemberMessage',
-              errorType: 'SYSTEM_ERROR',
               issue: `予期せぬエラー`,
             },
           ],

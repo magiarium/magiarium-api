@@ -43,15 +43,15 @@
     {
       "type": "aws-sam",
       "request": "direct-invoke",
-      "name": "下書きアイテムメタデータ一覧取得",
+      "name": "下書きアイテムメタデータ一覧検索",
       "invokeTarget": {
         "target": "template",
         "templatePath": "${workspaceFolder}/template.yaml",
-        "logicalId": "GetDraftItemMetadataListFunction"
+        "logicalId": "SearchDraftItemMetadataListFunction"
       },
       "lambda": {
         "payload": {
-          "path": "${workspaceFolder}/events/get-draft-item-metadata-list.json"
+          "path": "${workspaceFolder}/events/search-draft-item-metadata-list.json"
         },
         "environmentVariables": {
           "MAGIARIUM_TABLE_NAME": "magiarium_db_dev",
@@ -105,7 +105,7 @@
     {
       "type": "aws-sam",
       "request": "direct-invoke",
-      "name": "公開メタデータ一覧取得(itemIds指定)",
+      "name": "公開メタデータ一覧取得",
       "invokeTarget": {
         "target": "template",
         "templatePath": "${workspaceFolder}/template.yaml",
@@ -113,7 +113,7 @@
       },
       "lambda": {
         "payload": {
-          "path": "${workspaceFolder}/events/get-public-item-metadata-list-by-itemids.json"
+          "path": "${workspaceFolder}/events/get-public-item-metadata-list.json"
         },
         "environmentVariables": {
           "MAGIARIUM_TABLE_NAME": "magiarium_db_dev",
@@ -125,15 +125,15 @@
     {
       "type": "aws-sam",
       "request": "direct-invoke",
-      "name": "公開メタデータ一覧取得(orderBy指定)",
+      "name": "公開メタデータ一覧検索",
       "invokeTarget": {
         "target": "template",
         "templatePath": "${workspaceFolder}/template.yaml",
-        "logicalId": "GetPublicItemMetadataListFunction"
+        "logicalId": "SearchPublicItemMetadataListFunction"
       },
       "lambda": {
         "payload": {
-          "path": "${workspaceFolder}/events/get-public-item-metadata-list.json"
+          "path": "${workspaceFolder}/events/search-public-item-metadata-list.json"
         },
         "environmentVariables": {
           "MAGIARIUM_TABLE_NAME": "magiarium_db_dev",
@@ -223,15 +223,15 @@
     {
       "type": "aws-sam",
       "request": "direct-invoke",
-      "name": "メンバーメッセージ取得",
+      "name": "メンバーメッセージ検索",
       "invokeTarget": {
         "target": "template",
         "templatePath": "${workspaceFolder}/template.yaml",
-        "logicalId": "GetMemberMessageFunction"
+        "logicalId": "SearchMemberMessageFunction"
       },
       "lambda": {
         "payload": {
-          "path": "${workspaceFolder}/events/get-member-message.json"
+          "path": "${workspaceFolder}/events/search-member-message.json"
         },
         "environmentVariables": {
           "MAGIARIUM_TABLE_NAME": "magiarium_db_dev",

@@ -5,8 +5,8 @@ import {
 } from '@magiarium/structure';
 import { ApiResponseBase } from '../types/common';
 import { countMemberMessage } from './count-member-messages';
-import { getMemberMessage } from './get-member-message';
 import { getMemberProfile } from './get-member-profile';
+import { searchMemberMessage } from './search-member-message';
 
 type GetAllMemberInfoResult = ApiResultBase<MemberInfo[]>;
 type GetAllMemberInfoResponse = ApiResponseBase<GetAllMemberInfoResult>;
@@ -40,15 +40,15 @@ export const getMemberInfo = async ({
   }
   // メンバーごとに、最新メッセージ+新規メッセージ件数を取得
   const memberInfo: MemberInfo[] = [];
-  Promise.all(
-    getMemberProfileResponse.body.results.map(async (targetValue) => {
-      const latestMemberMessageResponse = await getMemberMessage({
+  await Promise.all(
+    getMemberProfileResponse.body.data.map(async (targetValue) => {
+      const latestMemberMessageResponse = await searchMemberMessage({
         memberId: targetValue.memberId,
         limit: 1,
         orderBy: 'post_at_asc',
       });
       const messages = latestMemberMessageResponse.body.success
-        ? latestMemberMessageResponse.body.results
+        ? latestMemberMessageResponse.body.data.results
         : [];
       if (prevAccessDateTime && messages[0]?.postAt > prevAccessDateTime) {
         // 前回アクセス済みの場合、newMessageCountを取得(カウントに失敗した場合もクリティカルではないため、エラーにはしない)
@@ -77,7 +77,7 @@ export const getMemberInfo = async ({
     statusCode: 200,
     body: {
       success: true,
-      results: memberInfo,
+      data: memberInfo,
     },
   };
 };

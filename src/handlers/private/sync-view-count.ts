@@ -35,7 +35,7 @@ export const syncViewCountHandler =
           body: getItemStatisticsAllResponse.body,
         });
       }
-      const statistics = getItemStatisticsAllResponse.body.results.map(
+      const statistics = getItemStatisticsAllResponse.body.data.map(
         (entity) => ({
           itemId: entity.itemId,
           itemType: entity.itemType,
@@ -54,9 +54,9 @@ export const syncViewCountHandler =
       }
       // 結果更新
       const updatedItems: ItemStaticsInfo[] =
-        syncViewCountToMetadataResponse.body.results.updated;
+        syncViewCountToMetadataResponse.body.data.updated;
       const failureItems: ErrorDetail[] =
-        syncViewCountToMetadataResponse.body.results.failures;
+        syncViewCountToMetadataResponse.body.data.failures;
       // 結果通知
       if (failureItems.length !== 0) {
         await sendSystemMail({
@@ -76,6 +76,7 @@ export const syncViewCountHandler =
             success: false,
             error: {
               message: '一部アイテムの閲覧数更新に失敗しました。',
+              type: 'SYSTEM_ERROR',
               details: failureItems,
             },
           },
@@ -91,7 +92,7 @@ export const syncViewCountHandler =
         statusCode: 200,
         body: {
           success: true,
-          results: undefined,
+          data: undefined,
         },
       };
     } catch (error) {
@@ -104,6 +105,7 @@ export const syncViewCountHandler =
             success: false,
             error: {
               message: '予期せぬエラー',
+              type: 'SYSTEM_ERROR',
             },
           },
         };

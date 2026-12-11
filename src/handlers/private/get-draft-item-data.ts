@@ -38,10 +38,10 @@ export const getEditItemDataHandler = async (
           success: false,
           error: {
             message: '内部エラーが発生しました。',
+            type: 'PARAMETER_ERROR',
             details: [
               {
                 field: 'event.pathParameters',
-                errorType: 'SYSTEM_ERROR',
                 issue: 'パスパラメータが取得できませんでした。',
               },
             ],
@@ -59,10 +59,10 @@ export const getEditItemDataHandler = async (
           success: false,
           error: {
             message: `不正なリクエスト`,
+            type: 'PARAMETER_ERROR',
             details: [
               {
                 field: `event.pathParameters.itemId`,
-                errorType: 'VALIDATION_ERROR',
                 issue: `アイテムIDの形式が不正です。itemId=[${itemId}].`,
               },
             ],
@@ -78,10 +78,10 @@ export const getEditItemDataHandler = async (
           success: false,
           error: {
             message: `不正なリクエスト`,
+            type: 'PARAMETER_ERROR',
             details: [
               {
                 field: `event.pathParameters.itemType`,
-                errorType: 'VALIDATION_ERROR',
                 issue: `不正なアイテム種別が指定されました。expected=[${ITEM_TYPE.join(',')}], actual=[${itemType}].`,
               },
             ],
@@ -114,6 +114,7 @@ export const getEditItemDataHandler = async (
           success: false,
           error: {
             message: '予期せぬエラー',
+            type: 'SYSTEM_ERROR',
           },
         },
       };

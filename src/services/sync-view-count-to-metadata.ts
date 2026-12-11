@@ -61,7 +61,6 @@ export const syncViewCountToMetadata = async (
         // それ以外の場合はエラー登録
         failures.push({
           field: 'syncViewCountToMetadata',
-          errorType: 'SYSTEM_ERROR',
           issue: `メタデータの閲覧数更新に失敗しました。itemId=[${targetItemStatistics.itemId}], itemType=[${targetItemStatistics.itemType}]`,
         });
       }
@@ -76,6 +75,7 @@ export const syncViewCountToMetadata = async (
         success: false,
         error: {
           message: 'アイテムメタデータ閲覧数更新エラー',
+          type: 'SYSTEM_ERROR',
           details: failures,
         },
       },
@@ -87,7 +87,7 @@ export const syncViewCountToMetadata = async (
     statusCode: 200,
     body: {
       success: true,
-      results: {
+      data: {
         updated: updatedItemStatisticsList,
         failures: failures,
       },

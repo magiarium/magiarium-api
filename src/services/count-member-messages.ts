@@ -6,7 +6,7 @@ import { dynamoDBDocumentClient } from '../libs/db/client';
 /**
  * メンバーメッセージカウント処理
  *
- * @param params.itemId アイテムID
+ * @param params.memberId メンバーID
  * @param params.prevAccessDateTime 前回のアクセス日時
  * @returns prevAccessDateTime以降に投稿されたメッセージの件数
  */

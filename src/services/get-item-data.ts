@@ -55,7 +55,7 @@ export const getItemData = async <T extends ItemType = ItemType>({
     };
   }
   const itemMetadata = convertItemMetadataFromEntity(
-    getItemMetadataEntityResponse.body.results
+    getItemMetadataEntityResponse.body.data
   );
 
   const getItemContentReponse = await getItemContent({
@@ -72,15 +72,14 @@ export const getItemData = async <T extends ItemType = ItemType>({
       },
     };
   }
-  const itemContent = getItemContentReponse.body.results;
 
   return {
     statusCode: 200,
     body: {
       success: true,
-      results: {
+      data: {
         ...itemMetadata,
-        content: itemContent,
+        content: getItemContentReponse.body.data,
       },
     },
   };

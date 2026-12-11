@@ -37,70 +37,85 @@ export const publishItemData = async <T extends ItemType = ItemType>({
   toPublishItemData: ItemData<T>;
   draftItemDataResources: ExtractedResource[];
 }): Promise<PublishItemDataResponse> => {
-  let response: PublishItemDataResponse;
-  const { itemId, itemType } = toPublishItemData;
-
   try {
     // 1.リソースデータ公開
     const publishResourceSet = new Set<string>(); // ※後続の不要ファイル除外用
-    const uploadedResources = await Promise.all(
-      draftItemDataResources.map(async (targetResource) => {
-        const fromPath = targetResource.resourcePath;
-        const toPath = fromPath.replace('/draft/', '/public/');
+    const uploadedResources: ExtractedResource[] = [];
+    try {
+      await Promise.all(
+        draftItemDataResources.map(async (targetResource) => {
+          const fromPath = targetResource.resourcePath;
+          const toPath = fromPath.replace('/draft/', '/public/');
 
-        const targetResourceCopyResponse = await copyS3Object({
-          fromPath: fromPath,
-          toPath: toPath,
-        });
-        if (!targetResourceCopyResponse.body.success) {
-          throw new CustomError<PublishItemDataResult>({
-            statusCode: targetResourceCopyResponse.statusCode,
-            body: targetResourceCopyResponse.body,
+          const targetResourceCopyResponse = await copyS3Object({
+            fromPath: fromPath,
+            toPath: toPath,
           });
-        }
-        publishResourceSet.add(toPath);
-        // パス更新
-        return {
-          fromField: targetResource.fromField,
-          resourcePath: toPath,
-        };
-      })
-    );
+          if (!targetResourceCopyResponse.body.success) {
+            throw new CustomError<PublishItemDataResult>({
+              statusCode: targetResourceCopyResponse.statusCode,
+              body: targetResourceCopyResponse.body,
+            });
+          }
+          publishResourceSet.add(toPath);
+          // パス更新
+          uploadedResources.push({
+            fromField: targetResource.fromField,
+            resourcePath: toPath,
+          });
+        })
+      );
+    } catch (error) {
+      if (error instanceof CustomError) {
+        return error;
+      }
+      return {
+        statusCode: 500,
+        body: {
+          success: false,
+          error: {
+            message: '予期せぬエラー',
+            type: 'SYSTEM_ERROR',
+          },
+        },
+      };
+    }
 
     // 2. 公開アイテムデータのリソースURLを合わせて置換
-    const itemData = {
-      ...restoreResources(toPublishItemData, uploadedResources),
-    };
+    const itemData = <ItemData>(
+      restoreResources(toPublishItemData, uploadedResources)
+    );
 
     // 3. 置換後のデータが問題ないかチェック
     const validateResult = validateItemData(itemData);
     if (!validateResult.success) {
-      throw new CustomError<PublishItemDataResult>({
+      return {
         statusCode: 400,
         body: validateResult,
-      });
+      };
     }
 
     // 4.1. コンテンツ公開
+    const { itemId, itemType } = toPublishItemData;
     const { content, ...metadata } = itemData;
     const publishContentResponse = await putS3Object({
       path: `items/${itemType}/${itemId}/public/content.json`,
       body: JSON.stringify(content),
     });
     if (!publishContentResponse.body.success) {
-      throw new CustomError<PublishItemDataResult>({
+      return {
         statusCode: publishContentResponse.statusCode,
         body: publishContentResponse.body,
-      });
+      };
     }
 
     // 4.2. メタデータ公開
     const putPublicItemMetadataResponse = await publishItemMetadata(metadata);
     if (!putPublicItemMetadataResponse.body.success) {
-      throw new CustomError<PublishItemDataResult>({
+      return {
         statusCode: putPublicItemMetadataResponse.statusCode,
         body: putPublicItemMetadataResponse.body,
-      });
+      };
     }
 
     // 5. 後片付け
@@ -110,13 +125,13 @@ export const publishItemData = async <T extends ItemType = ItemType>({
       `items/${itemType}/${itemId}/public/resources`
     );
     if (!listS3ObjectResponse.body.success) {
-      throw new CustomError<PublishItemDataResult>({
+      return {
         statusCode: listS3ObjectResponse.statusCode,
         body: listS3ObjectResponse.body,
-      });
+      };
     } else {
       await Promise.all(
-        listS3ObjectResponse.body.results.map(async (path) => {
+        listS3ObjectResponse.body.data.map(async (path) => {
           if (!publishResourceSet.delete(path)) {
             // 既存更新時の不要データであれば削除
             const result = await deleteS3Object(path);
@@ -130,7 +145,6 @@ export const publishItemData = async <T extends ItemType = ItemType>({
         // TODO: 本来必要なファイルが不足している場合はエラーログを出しているが、ロールバック処理実装後は不要になるためここは削除
         failures.push({
           field: '',
-          errorType: 'SYSTEM_ERROR',
           issue: `一部リソースの公開に失敗しています。publishResourceSet=[${JSON.stringify([...publishResourceSet])}].`,
         });
       }
@@ -149,28 +163,23 @@ export const publishItemData = async <T extends ItemType = ItemType>({
 
     // 6. 完了レスポンス
     // 下書きデータ削除は失敗しても無害なので、エラーにしない
-    response = {
+    return {
       statusCode: 200,
       body: {
         success: true,
-        results: failures,
+        data: failures,
       },
     };
-  } catch (error) {
-    if (error instanceof CustomError) {
-      response = error;
-    } else {
-      response = {
-        statusCode: 500,
-        body: {
-          success: false,
-          error: {
-            message: '予期せぬエラー',
-          },
+  } catch {
+    return {
+      statusCode: 500,
+      body: {
+        success: false,
+        error: {
+          message: '予期せぬエラー',
+          type: 'SYSTEM_ERROR',
         },
-      };
-    }
+      },
+    };
   }
-
-  return response;
 };

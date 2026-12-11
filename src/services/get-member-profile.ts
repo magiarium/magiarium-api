@@ -28,7 +28,7 @@ export const getMemberProfile = async (): Promise<GetMemberProfileResponse> => {
       };
     }
     const memberProfiles: MemberProfile[] =
-      getMemberProfileEntitiesResponse.body.results.map((entity) => ({
+      getMemberProfileEntitiesResponse.body.data.map((entity) => ({
         memberId: entity.memberId,
         name: entity.name,
         selfIntroduction: entity.selfIntroduction,
@@ -44,10 +44,10 @@ export const getMemberProfile = async (): Promise<GetMemberProfileResponse> => {
           success: false,
           error: {
             message: 'メンバープロフィールの取得に失敗しました。',
+            type: 'NOT_FOUND',
             details: [
               {
                 field: 'getMemberProfile',
-                errorType: 'NOT_FOUND',
                 issue: `メンバープロフィールが見つかりません。`,
               },
             ],
@@ -60,7 +60,7 @@ export const getMemberProfile = async (): Promise<GetMemberProfileResponse> => {
       statusCode: 200,
       body: {
         success: true,
-        results: memberProfiles,
+        data: memberProfiles,
       },
     };
   } catch {
@@ -70,10 +70,10 @@ export const getMemberProfile = async (): Promise<GetMemberProfileResponse> => {
         success: false,
         error: {
           message: `メンバープロフィールの取得に失敗しました。`,
+          type: 'SYSTEM_ERROR',
           details: [
             {
               field: 'getMemberProfile',
-              errorType: 'SYSTEM_ERROR',
               issue: `予期せぬエラー`,
             },
           ],

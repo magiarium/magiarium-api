@@ -5,7 +5,6 @@ import {
   ItemState,
   ItemType,
 } from '@magiarium/structure';
-import { CustomError } from '../../common/custom-error';
 import { MAGIARIUM_TABLE_NAME } from '../../constants';
 import { ApiResponseBase } from '../../types/common';
 import {
@@ -17,12 +16,13 @@ import { dynamoDBDocumentClient } from './client';
 type GetItemMetadataEntitiesResult<
   T extends ItemType = ItemType,
   U extends ItemState = ItemState,
-> = ApiResultBase<
-  {
+> = ApiResultBase<{
+  results: {
     public: PublicItemMetadataEntity<T>[];
     draft: DraftItemMetadataEntity<T>[];
-  }[U]
->;
+  }[U];
+  failures: ItemId[];
+}>;
 type GetItemMetadataEntitiesResponse<
   T extends ItemType = ItemType,
   U extends ItemState = ItemState,
@@ -57,22 +57,22 @@ export const getItemMetadataEntities = async <
   try {
     // パラメータチェック(DyanamoDBの仕様的に、この時点で不要であれば叩かない)
     if (itemIds.length === 0 || itemIds.length > 100) {
-      throw new CustomError<GetItemMetadataEntitiesResult>({
+      return {
         statusCode: 400,
         body: {
           success: false,
           error: {
             message: '不正なリクエスト',
+            type: 'PARAMETER_ERROR',
             details: [
               {
                 field: 'getItemMetadataEntities',
-                errorType: 'BUSINESS_ERROR',
                 issue: `アイテムIDの指定は1件以上～100件以下にしてください。：現在のリクエスト件数=[${itemIds.length}].`,
               },
             ],
           },
         },
-      });
+      };
     }
     // 検索用クエリの生成
     const parameterKeys = itemIds.map((itemId) => ({
@@ -89,22 +89,22 @@ export const getItemMetadataEntities = async <
     const response = await dynamoDBDocumentClient.send(command);
 
     if (!response.Responses) {
-      throw new CustomError<GetItemMetadataEntitiesResult>({
+      return {
         statusCode: 404,
         body: {
           success: false,
           error: {
             message: 'アイテムメタデータ取得エラー',
+            type: 'NOT_FOUND',
             details: [
               {
                 field: 'getItemMetadataEntities',
-                errorType: 'NOT_FOUND',
                 issue: `対象アイテムが見つかりません。itemType=[${itemType}], itemState=[${itemState}], itemIds=[${itemIds.join(',')}].`,
               },
             ],
           },
         },
-      });
+      };
     }
 
     const results = response.Responses[MAGIARIUM_TABLE_NAME] as
@@ -114,23 +114,25 @@ export const getItemMetadataEntities = async <
       statusCode: 200,
       body: {
         success: true,
-        results,
+        data: {
+          results: results,
+          failures: itemIds.filter(
+            (itemId) => !results.some((target) => target.itemId === itemId)
+          ),
+        },
       },
     };
-  } catch (error) {
-    if (error instanceof CustomError) {
-      return error;
-    }
+  } catch {
     return {
       statusCode: 500,
       body: {
         success: false,
         error: {
           message: 'アイテムメタデータ取得エラー',
+          type: 'SYSTEM_ERROR',
           details: [
             {
               field: 'getItemMetadataEntities',
-              errorType: 'SYSTEM_ERROR',
               issue: '予期せぬエラー',
             },
           ],

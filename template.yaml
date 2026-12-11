@@ -141,6 +141,30 @@ Resources:
         EntryPoints:
           - src/handlers/public/get-public-item-metadata-list.ts
 
+  # 公開メタデータ一覧検索処理
+  SearchPublicItemMetadataListFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: search-public-item-metadata-list.searchPublicItemMetadataListHandler
+      Role: !Ref MagiariumApiUserRoleArn
+      Events:
+        MagiariumApiEvent:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref MagiariumApi
+            Path: /item/{itemType}/public/search
+            Method: GET
+            Auth:
+              Authorizer: NONE ## 公開APIは認証なし
+    Metadata:
+      BuildMethod: esbuild
+      BuildProperties:
+        Minify: true
+        Target: es2020
+        Sourcemap: true
+        EntryPoints:
+          - src/handlers/public/search-public-item-metadata-list.ts
+
   # 公開アイテム取得処理
   GetPublicItemDataFunction:
     Type: AWS::Serverless::Function
@@ -187,18 +211,18 @@ Resources:
         EntryPoints:
           - src/handlers/private/delete-draft-item-data.ts
 
-  # 下書きアイテムメタデータ一覧取得処理
-  GetDraftItemMetadataListFunction:
+  # 下書きアイテムメタデータ一覧検索処理
+  SearchDraftItemMetadataListFunction:
     Type: AWS::Serverless::Function
     Properties:
-      Handler: get-draft-item-metadata-list.getDraftItemMetadataListHandler
+      Handler: search-draft-item-metadata-list.searchDraftItemMetadataListHandler
       Role: !Ref MagiariumApiAdminRoleArn
       Events:
         MagiariumApiEvent:
           Type: HttpApi
           Properties:
             ApiId: !Ref MagiariumApi
-            Path: /item/{itemType}/draft
+            Path: /item/{itemType}/draft/search
             Method: GET
     Metadata:
       BuildMethod: esbuild
@@ -207,7 +231,7 @@ Resources:
         Target: es2020
         Sourcemap: true
         EntryPoints:
-          - src/handlers/private/get-draft-item-metadata-list.ts
+          - src/handlers/private/search-draft-item-metadata-list.ts
 
   # 下書きアイテム取得処理
   GetDraftItemDataFunction:
@@ -356,18 +380,18 @@ Resources:
         Sourcemap: true
         EntryPoints:
           - src/handlers/private/post-member-message.ts
-  # メンバーメッセージ取得ハンドラー
-  GetMemberMessageFunction:
+  # メンバーメッセージ検索ハンドラー
+  SearchMemberMessageFunction:
     Type: AWS::Serverless::Function
     Properties:
-      Handler: get-member-message.getMemberMessageHandler
+      Handler: search-member-message.searchMemberMessageHandler
       Role: !Ref MagiariumApiUserRoleArn
       Events:
         MagiariumApiEvent:
           Type: HttpApi
           Properties:
             ApiId: !Ref MagiariumApi
-            Path: /member/{memberId}/message
+            Path: /member/{memberId}/message/search
             Method: GET
             Auth:
               Authorizer: NONE ## 公開APIは認証なし
@@ -378,7 +402,7 @@ Resources:
         Target: es2020
         Sourcemap: true
         EntryPoints:
-          - src/handlers/public/get-member-message.ts
+          - src/handlers/public/search-member-message.ts
   # メンバー取得ハンドラー
   GetMembersFunction:
     Type: AWS::Serverless::Function

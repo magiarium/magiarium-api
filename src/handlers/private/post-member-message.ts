@@ -37,10 +37,10 @@ export const postMemberMessageHandler = async (
           success: false,
           error: {
             message: '内部エラーが発生しました。',
+            type: 'PARAMETER_ERROR',
             details: [
               {
-                field: 'event.pathParameters',
-                errorType: 'SYSTEM_ERROR',
+                field: 'postMemberMessageHandler',
                 issue: 'パスパラメータが取得できませんでした。',
               },
             ],
@@ -56,10 +56,10 @@ export const postMemberMessageHandler = async (
           success: false,
           error: {
             message: '不正なリクエスト',
+            type: 'PARAMETER_ERROR',
             details: [
               {
-                field: `event.pathParameters.memberId`,
-                errorType: 'VALIDATION_ERROR',
+                field: `postMemberMessageHandler`,
                 issue: `メンバーIDは必須です。memberId=[${memberId}].`,
               },
             ],
@@ -75,10 +75,10 @@ export const postMemberMessageHandler = async (
           success: false,
           error: {
             message: '不正なリクエスト',
+            type: 'PARAMETER_ERROR',
             details: [
               {
-                field: `event.body`,
-                errorType: 'VALIDATION_ERROR',
+                field: `postMemberMessageHandler`,
                 issue: `リクエストボディは必須です。`,
               },
             ],
@@ -96,10 +96,10 @@ export const postMemberMessageHandler = async (
           success: false,
           error: {
             message: '不正なリクエスト',
+            type: 'PARAMETER_ERROR',
             details: [
               {
-                field: `event.body`,
-                errorType: 'VALIDATION_ERROR',
+                field: `postMemberMessageHandler`,
                 issue: `リクエストボディのJSONパースに失敗しました。`,
               },
             ],
@@ -121,6 +121,7 @@ export const postMemberMessageHandler = async (
           success: false,
           error: {
             message: '予期せぬエラー',
+            type: 'SYSTEM_ERROR',
           },
         },
       };

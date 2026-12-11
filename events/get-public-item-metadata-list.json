@@ -5,7 +5,6 @@
     "itemType": "blog"
   },
   "queryStringParameters": {
-    "orderBy": "published_at_desc",
-    "limit": 10
+    "itemIds": "20260303000000"
   }
 }

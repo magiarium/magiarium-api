@@ -1,6 +1,6 @@
 {
   "httpMethod": "GET",
-  "path": "/item/{itemType}/draft",
+  "path": "/item/{itemType}/draft/search",
   "pathParameters": {
     "itemType": "blog"
   }

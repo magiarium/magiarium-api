@@ -1,5 +1,5 @@
 import { QueryCommand, QueryCommandOutput } from '@aws-sdk/lib-dynamodb';
-import { ApiResultBase, CustomError } from '@magiarium/structure';
+import { ApiResultBase } from '@magiarium/structure';
 import { MAGIARIUM_TABLE_NAME } from '../../constants';
 import { ApiResponseBase } from '../../types/common';
 import { MemberProfileEntity } from '../../types/entity';
@@ -38,23 +38,23 @@ export const getMemberProfileEntities =
       const response: QueryCommandOutput =
         await dynamoDBDocumentClient.send(command);
 
-      if (!response?.Items) {
-        throw new CustomError<GetMemberProfileResult>({
+      if (!response?.Items || response.Items.length === 0) {
+        return {
           statusCode: 404,
           body: {
             success: false,
             error: {
               message: 'メンバープロフィールの取得に失敗しました。',
+              type: 'NOT_FOUND',
               details: [
                 {
                   field: 'getMemberProfileEntities',
-                  errorType: 'NOT_FOUND',
                   issue: `メンバープロフィールが見つかりません。.`,
                 },
               ],
             },
           },
-        });
+        };
       }
 
       const results = response.Items as MemberProfileEntity[];
@@ -63,23 +63,20 @@ export const getMemberProfileEntities =
         statusCode: 200,
         body: {
           success: true,
-          results: results,
+          data: results,
         },
       };
-    } catch (error) {
-      if (error instanceof CustomError) {
-        return error;
-      }
+    } catch {
       return {
         statusCode: 500,
         body: {
           success: false,
           error: {
             message: 'メンバープロフィールの取得に失敗しました。',
+            type: 'SYSTEM_ERROR',
             details: [
               {
                 field: 'getMemberProfileEntities',
-                errorType: 'SYSTEM_ERROR',
                 issue: '予期せぬエラー',
               },
             ],

@@ -38,10 +38,10 @@ export const getS3Object = async (
           success: false,
           error: {
             message: '対象オブジェクト取得エラー',
+            type: 'SYSTEM_ERROR',
             details: [
               {
                 field: `getS3Object`,
-                errorType: 'BUSINESS_ERROR',
                 issue: `対象オブジェクトのレスポンスボディが存在しません。bucketName=[${MAGIARIUM_BUCKET_NAME}], path=[${path}].`,
               },
             ],
@@ -54,7 +54,7 @@ export const getS3Object = async (
       statusCode: 200,
       body: {
         success: true,
-        results: await response.Body.transformToString(),
+        data: await response.Body.transformToString(),
       },
     };
   } catch (error) {
@@ -68,10 +68,10 @@ export const getS3Object = async (
           success: false,
           error: {
             message: '対象オブジェクト取得エラー',
+            type: 'NOT_FOUND',
             details: [
               {
                 field: `getS3Object`,
-                errorType: 'BUSINESS_ERROR',
                 issue: `対象オブジェクトがS3バケットに存在しません。bucketName=[${MAGIARIUM_BUCKET_NAME}], path=[${path}].`,
               },
             ],
@@ -85,10 +85,10 @@ export const getS3Object = async (
         success: false,
         error: {
           message: '対象オブジェクト取得エラー',
+          type: 'SYSTEM_ERROR',
           details: [
             {
               field: 'getS3Object',
-              errorType: 'SYSTEM_ERROR',
               issue: `予期せぬエラー`,
             },
           ],

@@ -1,0 +1,12 @@
+{
+  "httpMethod": "GET",
+  "path": "/member/{memberId}/message/search",
+  "pathParameters": {
+    "memberId": "9dryavka"
+  },
+  "queryStringParameters": {
+    "limit": "3",
+    "lastEvaluatedKey": "eyJzayI6Ik1FU1NBR0UjMjAyNjEyMTAxMDQ4MjkiLCJnc2lfc2VhcmNoTWVtYmVyTWVzc2FnZV9vcmRlckJ5UG9zdEF0X3BrIjoiTUVNQkVSIzlkcnlhdmthIiwiZ3NpX3NlYXJjaE1lbWJlck1lc3NhZ2Vfb3JkZXJCeVBvc3RBdF9zayI6IlBPU1RfQVQjMjAyNjEyMTAxMDQ4MjkiLCJwayI6Ik1FTUJFUiM5ZHJ5YXZrYSJ9",
+    "orderBy": "post_at_asc"
+  }
+}

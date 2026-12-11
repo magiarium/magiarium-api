@@ -37,10 +37,10 @@ export const deleteDraftItemDataHandler = async (
           success: false,
           error: {
             message: '内部エラーが発生しました。',
+            type: 'PARAMETER_ERROR',
             details: [
               {
                 field: 'event.pathParameters',
-                errorType: 'SYSTEM_ERROR',
                 issue: 'パスパラメータが取得できませんでした。',
               },
             ],
@@ -57,10 +57,10 @@ export const deleteDraftItemDataHandler = async (
           success: false,
           error: {
             message: `不正なリクエスト`,
+            type: 'PARAMETER_ERROR',
             details: [
               {
                 field: `event.pathParameters.itemId`,
-                errorType: 'VALIDATION_ERROR',
                 issue: `アイテムIDの形式が不正です。itemId=[${itemId}].`,
               },
             ],
@@ -76,10 +76,10 @@ export const deleteDraftItemDataHandler = async (
           success: false,
           error: {
             message: `不正なリクエスト`,
+            type: 'PARAMETER_ERROR',
             details: [
               {
                 field: 'request.params.itemType',
-                errorType: 'BUSINESS_ERROR',
                 issue: `アイテムタイプはblog、illust、novelのいずれかを指定してください。：現在のリクエスト=[${itemType}]`,
               },
             ],
@@ -103,7 +103,7 @@ export const deleteDraftItemDataHandler = async (
       statusCode: 200,
       body: {
         success: true,
-        results: undefined,
+        data: undefined,
       },
     };
   } catch (error) {
@@ -116,6 +116,7 @@ export const deleteDraftItemDataHandler = async (
         success: false,
         error: {
           message: '予期せぬエラー',
+          type: 'SYSTEM_ERROR',
         },
       },
     };

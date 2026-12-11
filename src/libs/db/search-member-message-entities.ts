@@ -1,7 +1,6 @@
 import { QueryCommand, QueryCommandOutput } from '@aws-sdk/lib-dynamodb';
 import {
   ApiResultBase,
-  CustomError,
   DateTimeString,
   LastEvaluatedKey,
   MemberId,
@@ -13,12 +12,16 @@ import { MemberMessageEntity } from '../../types/entity';
 import { parsePositiveInt } from '../../utils';
 import { dynamoDBDocumentClient } from './client';
 
-type GetMemberMessageEntitiesResult = ApiResultBase<MemberMessageEntity[]>;
-type GetMemberMessageEntitiesResponse =
-  ApiResponseBase<GetMemberMessageEntitiesResult>;
+type SearchMemberMessageEntitiesResult = ApiResultBase<{
+  results: MemberMessageEntity[];
+  lastEvaluatedKey: LastEvaluatedKey;
+}>;
+
+type SearchMemberMessageEntitiesResponse =
+  ApiResponseBase<SearchMemberMessageEntitiesResult>;
 
 /**
- * メンバーメッセージエンティティ取得処理
+ * メンバーメッセージエンティティ検索処理
  *
  * @param params.memberId メンバーID
  * @param params.limit メッセージ取得上限数
@@ -32,7 +35,7 @@ type GetMemberMessageEntitiesResponse =
  * - 404: 検索結果なし
  * - 500: システムエラー
  */
-export const getMemberMessageEntities = async ({
+export const searchMemberMessageEntities = async ({
   memberId,
   limit = 10,
   orderBy = 'post_at_asc',
@@ -42,7 +45,7 @@ export const getMemberMessageEntities = async ({
   limit: number;
   orderBy: MessageOrderByType;
   lastEvaluatedKey?: LastEvaluatedKey;
-}): Promise<GetMemberMessageEntitiesResponse> => {
+}): Promise<SearchMemberMessageEntitiesResponse> => {
   try {
     const command: QueryCommand = new QueryCommand({
       TableName: MAGIARIUM_TABLE_NAME,
@@ -59,59 +62,53 @@ export const getMemberMessageEntities = async ({
       ScanIndexForward: orderBy === 'post_at_desc' ? false : true,
       Limit: typeof limit === 'number' ? limit : parsePositiveInt(limit, 10),
       ...(lastEvaluatedKey && {
-        ExclusiveStartKey: {
-          pk: lastEvaluatedKey.pk,
-          sk: lastEvaluatedKey.sk,
-          gsi_searchMemberMessage_orderByPostAt_pk: lastEvaluatedKey.gsiPk,
-          gsi_searchMemberMessage_orderByPostAt_sk: lastEvaluatedKey.gsiSk,
-        },
+        ExclusiveStartKey: lastEvaluatedKey,
       }),
     });
 
     const response: QueryCommandOutput =
       await dynamoDBDocumentClient.send(command);
 
-    if (!response?.Items) {
-      throw new CustomError<GetMemberMessageEntitiesResult>({
+    if (!response?.Items || response.Items.length === 0) {
+      return {
         statusCode: 404,
         body: {
           success: false,
           error: {
             message: 'メンバーメッセージの取得に失敗しました。',
+            type: 'NOT_FOUND',
             details: [
               {
                 field: 'getMemberMessageEntities',
-                errorType: 'NOT_FOUND',
-                issue: `対象メンバーのメッセージが見つかりません。memberId=[${memberId}], orderBy=[${orderBy}], limit=[${limit}], lastEvaluatedKey=[${JSON.stringify(lastEvaluatedKey)}]`,
+                issue: `対象メンバーのメッセージが見つかりません。memberId=[${memberId}], orderBy=[${orderBy}], limit=[${limit}], lastEvaluatedKey=[${JSON.stringify(lastEvaluatedKey)}].`,
               },
             ],
           },
         },
-      });
+      };
     }
-    const results = response.Items as MemberMessageEntity[];
 
     return {
       statusCode: 200,
       body: {
         success: true,
-        results: results,
+        data: {
+          results: response.Items as MemberMessageEntity[],
+          lastEvaluatedKey: response.LastEvaluatedKey ?? null,
+        },
       },
     };
-  } catch (error) {
-    if (error instanceof CustomError) {
-      return error;
-    }
+  } catch {
     return {
       statusCode: 500,
       body: {
         success: false,
         error: {
           message: 'メンバーメッセージの取得に失敗しました。',
+          type: 'SYSTEM_ERROR',
           details: [
             {
               field: 'getMemberMessageEntities',
-              errorType: 'SYSTEM_ERROR',
               issue: '予期せぬエラー',
             },
           ],
@@ -134,97 +131,93 @@ export const getMemberMessageEntities = async ({
  * - 404: 検索結果なし
  * - 500: システムエラー
  */
-export const getMemberMessageEntitiesByPrevAccessDateTime = async ({
+export const searchMemberMessageEntitiesByPrevAccessDateTime = async ({
   memberId,
   limit = 10,
+  orderBy = 'post_at_asc',
   prevAccessDateTime,
 }: {
   memberId: MemberId;
   limit?: number;
+  orderBy: MessageOrderByType;
   prevAccessDateTime?: DateTimeString;
-}): Promise<GetMemberMessageEntitiesResponse> => {
+}): Promise<SearchMemberMessageEntitiesResponse> => {
   try {
-    const prevCommand = new QueryCommand({
-      TableName: MAGIARIUM_TABLE_NAME,
-      IndexName: 'gsi_searchMemberMessage_orderByPostAt',
-      KeyConditionExpression: '#pk = :pk AND #sk < :sk',
-      ExpressionAttributeNames: {
-        '#pk': 'gsi_searchMemberMessage_orderByPostAt_pk',
-        '#sk': 'gsi_searchMemberMessage_orderByPostAt_sk',
-      },
-      ExpressionAttributeValues: {
-        ':pk': `MEMBER#${memberId}`,
-        ':sk': `POST_AT#${prevAccessDateTime}`,
-      },
-      ScanIndexForward: false,
-      Limit: limit,
-    });
+    const command: QueryCommand =
+      orderBy === 'post_at_asc'
+        ? new QueryCommand({
+            TableName: MAGIARIUM_TABLE_NAME,
+            IndexName: 'gsi_searchMemberMessage_orderByPostAt',
+            KeyConditionExpression: '#pk = :pk AND #sk >= :sk',
+            ExpressionAttributeNames: {
+              '#pk': 'gsi_searchMemberMessage_orderByPostAt_pk',
+              '#sk': 'gsi_searchMemberMessage_orderByPostAt_sk',
+            },
+            ExpressionAttributeValues: {
+              ':pk': `MEMBER#${memberId}`,
+              ':sk': `POST_AT#${prevAccessDateTime}`,
+            },
+            ScanIndexForward: true,
+            Limit: limit,
+          })
+        : new QueryCommand({
+            TableName: MAGIARIUM_TABLE_NAME,
+            IndexName: 'gsi_searchMemberMessage_orderByPostAt',
+            KeyConditionExpression: '#pk = :pk AND #sk < :sk',
+            ExpressionAttributeNames: {
+              '#pk': 'gsi_searchMemberMessage_orderByPostAt_pk',
+              '#sk': 'gsi_searchMemberMessage_orderByPostAt_sk',
+            },
+            ExpressionAttributeValues: {
+              ':pk': `MEMBER#${memberId}`,
+              ':sk': `POST_AT#${prevAccessDateTime}`,
+            },
+            ScanIndexForward: false,
+            Limit: limit,
+          });
 
-    // 後の10件（基準日時以降のデータ）
-    const nextCommand = new QueryCommand({
-      TableName: MAGIARIUM_TABLE_NAME,
-      IndexName: 'gsi_searchMemberMessage_orderByPostAt',
-      KeyConditionExpression: '#pk = :pk AND #sk >= :sk',
-      ExpressionAttributeNames: {
-        '#pk': 'gsi_searchMemberMessage_orderByPostAt_pk',
-        '#sk': 'gsi_searchMemberMessage_orderByPostAt_sk',
-      },
-      ExpressionAttributeValues: {
-        ':pk': `MEMBER#${memberId}`,
-        ':sk': `POST_AT#${prevAccessDateTime}`,
-      },
-      ScanIndexForward: true,
-      Limit: limit,
-    });
+    const response: QueryCommandOutput =
+      await dynamoDBDocumentClient.send(command);
 
-    const [prevResult, nextResult] = await Promise.all([
-      dynamoDBDocumentClient.send(prevCommand),
-      dynamoDBDocumentClient.send(nextCommand),
-    ]);
-
-    const results: MemberMessageEntity[] = [
-      ...(prevResult.Items ?? []).reverse(),
-      ...(nextResult.Items ?? []),
-    ] as MemberMessageEntity[];
-    if (results.length === 0) {
-      throw new CustomError<GetMemberMessageEntitiesResult>({
+    if (!response?.Items || response.Items.length === 0) {
+      return {
         statusCode: 404,
         body: {
           success: false,
           error: {
             message: 'メンバーメッセージの取得に失敗しました。',
+            type: 'NOT_FOUND',
             details: [
               {
                 field: 'getMemberMessageEntitiesByPrevAccessDateTime',
-                errorType: 'NOT_FOUND',
                 issue: `対象メンバーのメッセージが見つかりません。memberId=[${memberId}], limit=[${limit}], prevAccessDateTime=[${JSON.stringify(prevAccessDateTime)}]`,
               },
             ],
           },
         },
-      });
+      };
     }
     return {
       statusCode: 200,
       body: {
         success: true,
-        results: results,
+        data: {
+          results: response.Items as MemberMessageEntity[],
+          lastEvaluatedKey: response.LastEvaluatedKey ?? null,
+        },
       },
     };
-  } catch (error) {
-    if (error instanceof CustomError) {
-      return error;
-    }
+  } catch {
     return {
       statusCode: 500,
       body: {
         success: false,
         error: {
           message: 'メンバーメッセージの取得に失敗しました。',
+          type: 'SYSTEM_ERROR',
           details: [
             {
               field: 'getMemberMessageEntitiesByPrevAccessDateTime',
-              errorType: 'SYSTEM_ERROR',
               issue: '予期せぬエラー',
             },
           ],

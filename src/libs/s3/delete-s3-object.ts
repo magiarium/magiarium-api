@@ -30,7 +30,7 @@ export const deleteS3Object = async (
       statusCode: 200,
       body: {
         success: true,
-        results: undefined,
+        data: undefined,
       },
     };
   } catch (error) {
@@ -44,10 +44,10 @@ export const deleteS3Object = async (
           success: false,
           error: {
             message: '対象オブジェクトの削除に失敗しました。',
+            type: 'BUSINESS_ERROR',
             details: [
               {
                 field: 'deleteS3Object',
-                errorType: 'BUSINESS_ERROR',
                 issue: `対象オブジェクトがS3バケットに存在しません。path=[${path}]`,
               },
             ],
@@ -61,10 +61,10 @@ export const deleteS3Object = async (
         success: false,
         error: {
           message: '対象オブジェクトの削除に失敗しました。',
+          type: 'SYSTEM_ERROR',
           details: [
             {
               field: 'deleteS3Object',
-              errorType: 'SYSTEM_ERROR',
               issue: '予期せぬエラー',
             },
           ],

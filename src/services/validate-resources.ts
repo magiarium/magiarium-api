@@ -21,7 +21,7 @@ export const validateResources = async (
         statusCode: 200,
         body: {
           success: true,
-          results: undefined,
+          data: undefined,
         },
       };
     }
@@ -31,7 +31,6 @@ export const validateResources = async (
         if (response.statusCode !== 200) {
           return {
             field: resource.fromField,
-            errorType: 'NOT_FOUND',
             issue: `対象リソースが見つかりません。path=[${resource.resourcePath}]`,
           } as ErrorDetail;
         }
@@ -48,6 +47,7 @@ export const validateResources = async (
           success: false,
           error: {
             message: '下書きリソース存在チェックエラー',
+            type: 'VALIDATION_ERROR',
             details: errors,
           },
         },
@@ -58,7 +58,7 @@ export const validateResources = async (
       statusCode: 200,
       body: {
         success: true,
-        results: undefined,
+        data: undefined,
       },
     };
   } catch {
@@ -66,7 +66,7 @@ export const validateResources = async (
       statusCode: 500,
       body: {
         success: false,
-        error: { message: '予期せぬエラー' },
+        error: { message: '予期せぬエラー', type: 'SYSTEM_ERROR' },
       },
     };
   }

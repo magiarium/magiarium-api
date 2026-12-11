@@ -1,10 +1,5 @@
-import {
-  NativeAttributeValue,
-  QueryCommand,
-  QueryCommandOutput,
-} from '@aws-sdk/lib-dynamodb';
-import { ApiResultBase } from '@magiarium/structure';
-import { CustomError } from '../../common/custom-error';
+import { QueryCommand, QueryCommandOutput } from '@aws-sdk/lib-dynamodb';
+import { ApiResultBase, LastEvaluatedKey } from '@magiarium/structure';
 import { MAGIARIUM_TABLE_NAME } from '../../constants';
 import { ApiResponseBase } from '../../types/common';
 import { ItemStatisticsEntity } from '../../types/entity';
@@ -16,7 +11,6 @@ type GetItemStatisticsEntitiesResponse =
 
 /**
  * 全アイテム統計情報取得処理
- * @param itemType アイテム種別
  * @returns アイテム統計情報リスト
  *
  * @remarks
@@ -25,9 +19,7 @@ type GetItemStatisticsEntitiesResponse =
  */
 export const getItemStatisticsAll =
   async (): Promise<GetItemStatisticsEntitiesResponse> => {
-    let response: GetItemStatisticsEntitiesResponse;
-    let lastEvaluatedKey: Record<string, NativeAttributeValue> | undefined =
-      undefined;
+    let lastEvaluatedKey: LastEvaluatedKey | undefined = undefined;
     try {
       const itemStatisticsList: ItemStatisticsEntity[] = [];
       while (true) {
@@ -58,31 +50,29 @@ export const getItemStatisticsAll =
           break;
         }
       }
-      response = {
+      return {
         statusCode: 200,
         body: {
           success: true,
-          results: itemStatisticsList,
+          data: itemStatisticsList,
         },
       };
     } catch {
-      response = new CustomError<GetItemStatisticsEntitiesResult>({
+      return {
         statusCode: 500,
         body: {
           success: false,
           error: {
             message: 'ビューカウントの全件取得に失敗しました。',
+            type: 'SYSTEM_ERROR',
             details: [
               {
                 field: 'getItemStatisticsEntities',
-                errorType: 'SYSTEM_ERROR',
                 issue: `lastEvaluatedKey=[${lastEvaluatedKey}]`,
               },
             ],
           },
         },
-      });
+      };
     }
-
-    return response;
   };
