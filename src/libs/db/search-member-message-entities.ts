@@ -6,6 +6,7 @@ import {
   MemberId,
   MessageOrderByType,
 } from '@magiarium/structure';
+import { CustomError } from '../../common/custom-error';
 import { MAGIARIUM_TABLE_NAME } from '../../constants';
 import { ApiResponseBase } from '../../types/common';
 import { MemberMessageEntity } from '../../types/entity';
@@ -182,7 +183,7 @@ export const searchMemberMessageEntitiesByPrevAccessDateTime = async ({
       await dynamoDBDocumentClient.send(command);
 
     if (!response?.Items || response.Items.length === 0) {
-      return {
+      return new CustomError({
         statusCode: 404,
         body: {
           success: false,
@@ -197,7 +198,7 @@ export const searchMemberMessageEntitiesByPrevAccessDateTime = async ({
             ],
           },
         },
-      };
+      });
     }
     return {
       statusCode: 200,
@@ -209,9 +210,8 @@ export const searchMemberMessageEntitiesByPrevAccessDateTime = async ({
         },
       },
     };
-  } catch (error) {
-    console.log(error);
-    return {
+  } catch {
+    return new CustomError({
       statusCode: 500,
       body: {
         success: false,
@@ -226,6 +226,6 @@ export const searchMemberMessageEntitiesByPrevAccessDateTime = async ({
           ],
         },
       },
-    };
+    });
   }
 };

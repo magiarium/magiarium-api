@@ -5,6 +5,7 @@ import {
   ItemState,
   ItemType,
 } from '@magiarium/structure';
+import { CustomError } from '../common/custom-error';
 import { getS3Object } from '../libs/s3/get-s3-object';
 import { ApiResponseBase } from '../types/common';
 
@@ -42,20 +43,20 @@ export const getItemContent = async <T extends ItemType = ItemType>({
       `items/${itemType}/${itemId}/${itemState}/content.json`
     );
     if (!getS3ObjectResponse.body.success) {
-      return {
+      return new CustomError({
         statusCode: getS3ObjectResponse.statusCode,
         body: {
           success: false,
           error: getS3ObjectResponse.body.error,
         },
-      };
+      });
     }
 
     let itemContent: ItemContent<T>['content'];
     try {
       itemContent = JSON.parse(getS3ObjectResponse.body.data);
     } catch {
-      return {
+      return new CustomError({
         statusCode: 500,
         body: {
           success: false,
@@ -70,7 +71,7 @@ export const getItemContent = async <T extends ItemType = ItemType>({
             ],
           },
         },
-      };
+      });
     }
 
     return {
@@ -81,7 +82,7 @@ export const getItemContent = async <T extends ItemType = ItemType>({
       },
     };
   } catch {
-    return {
+    return new CustomError({
       statusCode: 500,
       body: {
         success: false,
@@ -96,6 +97,6 @@ export const getItemContent = async <T extends ItemType = ItemType>({
           ],
         },
       },
-    };
+    });
   }
 };

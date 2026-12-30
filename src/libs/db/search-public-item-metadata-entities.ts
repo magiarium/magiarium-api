@@ -5,6 +5,7 @@ import {
   LastEvaluatedKey,
   MetadataOrderByType,
 } from '@magiarium/structure';
+import { CustomError } from '../../common/custom-error';
 import { MAGIARIUM_TABLE_NAME } from '../../constants';
 import { ApiResponseBase } from '../../types/common';
 import { PublicItemMetadataEntity } from '../../types/entity';
@@ -110,7 +111,7 @@ export const searchPublicItemMetadataEntities = async <
     );
 
     if (!response?.Items) {
-      return {
+      return new CustomError({
         statusCode: 404,
         body: {
           success: false,
@@ -125,7 +126,7 @@ export const searchPublicItemMetadataEntities = async <
             ],
           },
         },
-      };
+      });
     }
 
     return {
@@ -139,7 +140,7 @@ export const searchPublicItemMetadataEntities = async <
       },
     };
   } catch {
-    return {
+    return new CustomError({
       statusCode: 500,
       body: {
         success: false,
@@ -154,6 +155,6 @@ export const searchPublicItemMetadataEntities = async <
           ],
         },
       },
-    };
+    });
   }
 };

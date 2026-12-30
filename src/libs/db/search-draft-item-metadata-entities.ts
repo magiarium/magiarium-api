@@ -57,7 +57,7 @@ export const searchDraftItemMetadataEntities = async <
       new QueryCommand(command)
     );
     if (!response?.Items) {
-      return {
+      return new CustomError({
         statusCode: 404,
         body: {
           success: false,
@@ -72,7 +72,7 @@ export const searchDraftItemMetadataEntities = async <
             ],
           },
         },
-      };
+      });
     }
 
     return {
@@ -89,7 +89,7 @@ export const searchDraftItemMetadataEntities = async <
     if (error instanceof CustomError) {
       return error;
     }
-    return {
+    return new CustomError({
       statusCode: 500,
       body: {
         success: false,
@@ -104,6 +104,6 @@ export const searchDraftItemMetadataEntities = async <
           ],
         },
       },
-    };
+    });
   }
 };

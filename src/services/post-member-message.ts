@@ -7,6 +7,7 @@ import {
   PostMemberMessageResult,
   validateMemberMessage,
 } from '@magiarium/structure';
+import { CustomError } from '../common/custom-error';
 import { MAGIARIUM_TABLE_NAME } from '../constants';
 import { dynamoDBDocumentClient } from '../libs/db/client';
 import { ApiResponseBase } from '../types/common';
@@ -37,7 +38,7 @@ export const postMemberMessage = async ({
   try {
     const validateResult = validateMemberMessage(message);
     if (!validateResult.success) {
-      return {
+      return new CustomError({
         statusCode: 400,
         body: {
           success: false,
@@ -47,15 +48,15 @@ export const postMemberMessage = async ({
             details: validateResult.error.details,
           },
         },
-      };
+      });
     } // リソースチェック
     const resources = extractTiptapResources(message);
     const validateResourcesResult = await validateResources(resources);
     if (validateResourcesResult.statusCode !== 200) {
-      return {
+      return new CustomError({
         statusCode: validateResourcesResult.statusCode,
         body: validateResourcesResult.body,
-      };
+      });
     }
 
     try {
@@ -92,7 +93,7 @@ export const postMemberMessage = async ({
 
       await dynamoDBDocumentClient.send(command);
     } catch {
-      return {
+      return new CustomError({
         statusCode: 500,
         body: {
           success: false,
@@ -107,7 +108,7 @@ export const postMemberMessage = async ({
             ],
           },
         },
-      };
+      });
     }
     return {
       statusCode: 200,
@@ -117,7 +118,7 @@ export const postMemberMessage = async ({
       },
     };
   } catch {
-    return {
+    return new CustomError({
       statusCode: 500,
       body: {
         success: false,
@@ -126,6 +127,6 @@ export const postMemberMessage = async ({
           type: 'SYSTEM_ERROR',
         },
       },
-    };
+    });
   }
 };

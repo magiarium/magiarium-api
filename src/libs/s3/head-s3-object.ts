@@ -1,5 +1,6 @@
 import { HeadObjectCommand, S3ServiceException } from '@aws-sdk/client-s3';
 import { ApiResultBase } from '@magiarium/structure';
+import { CustomError } from '../../common/custom-error';
 import { MAGIARIUM_BUCKET_NAME } from '../../constants';
 import { ApiResponseBase } from '../../types/common';
 import { s3Client } from './client';
@@ -34,7 +35,7 @@ export const checkS3ObjectExists = async (
       error instanceof S3ServiceException &&
       error.$metadata.httpStatusCode === 404
     ) {
-      return {
+      return new CustomError({
         statusCode: 404,
         body: {
           success: false,
@@ -49,14 +50,14 @@ export const checkS3ObjectExists = async (
             ],
           },
         },
-      };
+      });
     }
-    return {
+    return new CustomError({
       statusCode: 500,
       body: {
         success: false,
         error: { message: '予期せぬエラー', type: 'SYSTEM_ERROR' },
       },
-    };
+    });
   }
 };

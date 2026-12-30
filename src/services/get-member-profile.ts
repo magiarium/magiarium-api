@@ -1,4 +1,5 @@
 import { ApiResultBase, MemberProfile } from '@magiarium/structure';
+import { CustomError } from '../common/custom-error';
 import { getMemberProfileEntities } from '../libs/db/get-member-profile-entities';
 import { ApiResponseBase } from '../types/common';
 
@@ -19,13 +20,13 @@ export const getMemberProfile = async (): Promise<GetMemberProfileResponse> => {
   try {
     const getMemberProfileEntitiesResponse = await getMemberProfileEntities();
     if (!getMemberProfileEntitiesResponse.body.success) {
-      return {
+      return new CustomError({
         statusCode: getMemberProfileEntitiesResponse.statusCode,
         body: {
           success: false,
           error: getMemberProfileEntitiesResponse.body.error,
         },
-      };
+      });
     }
     const memberProfiles: MemberProfile[] =
       getMemberProfileEntitiesResponse.body.data.map((entity) => ({
@@ -38,7 +39,7 @@ export const getMemberProfile = async (): Promise<GetMemberProfileResponse> => {
       }));
 
     if (memberProfiles.length === 0) {
-      return {
+      return new CustomError({
         statusCode: 404,
         body: {
           success: false,
@@ -53,7 +54,7 @@ export const getMemberProfile = async (): Promise<GetMemberProfileResponse> => {
             ],
           },
         },
-      };
+      });
     }
 
     return {
@@ -64,7 +65,7 @@ export const getMemberProfile = async (): Promise<GetMemberProfileResponse> => {
       },
     };
   } catch {
-    return {
+    return new CustomError({
       statusCode: 500,
       body: {
         success: false,
@@ -79,6 +80,6 @@ export const getMemberProfile = async (): Promise<GetMemberProfileResponse> => {
           ],
         },
       },
-    };
+    });
   }
 };

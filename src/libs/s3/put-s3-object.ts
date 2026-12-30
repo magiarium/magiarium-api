@@ -1,5 +1,6 @@
 import { PutObjectCommand } from '@aws-sdk/client-s3';
 import { ApiResultBase } from '@magiarium/structure';
+import { CustomError } from '../../common/custom-error';
 import { MAGIARIUM_BUCKET_NAME } from '../../constants';
 import { ApiResponseBase } from '../../types/common';
 import { s3Client } from './client';
@@ -33,7 +34,7 @@ export const putS3Object = async ({
       },
     };
   } catch {
-    return {
+    return new CustomError({
       statusCode: 500,
       body: {
         success: false,
@@ -48,6 +49,6 @@ export const putS3Object = async ({
           ],
         },
       },
-    };
+    });
   }
 };

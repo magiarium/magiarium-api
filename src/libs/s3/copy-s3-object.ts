@@ -1,5 +1,6 @@
 import { CopyObjectCommand, NoSuchKey } from '@aws-sdk/client-s3';
 import { ApiResultBase } from '@magiarium/structure';
+import { CustomError } from '../../common/custom-error';
 import { MAGIARIUM_BUCKET_NAME } from '../../constants';
 import { ApiResponseBase } from '../../types/common';
 import { s3Client } from './client';
@@ -43,7 +44,7 @@ export const copyS3Object = async ({
       error instanceof NoSuchKey ||
       (error instanceof Error && error.name === 'NoSuchKey')
     ) {
-      return {
+      return new CustomError({
         statusCode: 404,
         body: {
           success: false,
@@ -58,9 +59,9 @@ export const copyS3Object = async ({
             ],
           },
         },
-      };
+      });
     }
-    return {
+    return new CustomError({
       statusCode: 505,
       body: {
         success: false,
@@ -75,6 +76,6 @@ export const copyS3Object = async ({
           ],
         },
       },
-    };
+    });
   }
 };

@@ -3,6 +3,7 @@ import {
   DateTimeString,
   MemberInfo,
 } from '@magiarium/structure';
+import { CustomError } from '../common/custom-error';
 import { ApiResponseBase } from '../types/common';
 import { countMemberMessage } from './count-member-messages';
 import { getMemberProfile } from './get-member-profile';
@@ -30,13 +31,13 @@ export const getMemberInfo = async ({
   // メンバープロフィール取得
   const getMemberProfileResponse = await getMemberProfile();
   if (!getMemberProfileResponse.body.success) {
-    return {
+    return new CustomError({
       statusCode: getMemberProfileResponse.statusCode,
       body: {
         success: false,
         error: getMemberProfileResponse.body.error,
       },
-    };
+    });
   }
   // メンバーごとに、最新メッセージ+新規メッセージ件数を取得
   const memberInfo: MemberInfo[] = [];

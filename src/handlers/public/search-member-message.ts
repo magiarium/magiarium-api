@@ -1,11 +1,11 @@
 import {
-  CustomError,
   decodeLastEvaluatedKey,
   MESSAGE_ORDER_BY_TYPE,
   SearchMemberMessageRequest,
   SearchMemberMessageResult,
 } from '@magiarium/structure';
 import { APIGatewayProxyEvent, APIGatewayProxyResult } from 'aws-lambda';
+import { CustomError } from '../../common/custom-error';
 import { convertLambdaResponse } from '../../common/response';
 import { searchMemberMessage } from '../../services/search-member-message';
 import { ApiResponseBase } from '../../types/common';

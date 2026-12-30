@@ -1,5 +1,6 @@
 import { SendEmailCommand } from '@aws-sdk/client-ses';
 import { ApiResultBase } from '@magiarium/structure';
+import { CustomError } from '../../common/custom-error';
 import { FROM_SYSTEM_MESSAGE_ADDRESS } from '../../constants';
 import { ApiResponseBase } from '../../types/common';
 import { sesClient } from './client';
@@ -55,7 +56,7 @@ export const sendSystemMail = async ({
       },
     };
   } catch {
-    return {
+    return new CustomError({
       statusCode: 500,
       body: {
         success: false,
@@ -64,6 +65,6 @@ export const sendSystemMail = async ({
           type: 'SYSTEM_ERROR',
         },
       },
-    };
+    });
   }
 };

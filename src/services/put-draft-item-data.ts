@@ -6,6 +6,7 @@ import {
   ItemType,
 } from '@magiarium/structure';
 import dayjs from 'dayjs';
+import { CustomError } from '../common/custom-error';
 import { MAGIARIUM_TABLE_NAME } from '../constants';
 import { dynamoDBDocumentClient } from '../libs/db/client';
 import { putS3Object } from '../libs/s3/put-s3-object';
@@ -66,7 +67,7 @@ export const putDraftItemData = async ({
       });
       await dynamoDBDocumentClient.send(command);
     } catch {
-      return {
+      return new CustomError({
         statusCode: 500,
         body: {
           success: false,
@@ -81,7 +82,7 @@ export const putDraftItemData = async ({
             ],
           },
         },
-      };
+      });
     }
     return {
       statusCode: 200,
@@ -91,7 +92,7 @@ export const putDraftItemData = async ({
       },
     };
   } catch {
-    return {
+    return new CustomError({
       statusCode: 500,
       body: {
         success: false,
@@ -100,6 +101,6 @@ export const putDraftItemData = async ({
           type: 'SYSTEM_ERROR',
         },
       },
-    };
+    });
   }
 };

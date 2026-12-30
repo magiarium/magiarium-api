@@ -1,5 +1,6 @@
 import { UpdateCommand } from '@aws-sdk/lib-dynamodb';
 import { ApiResultBase, ItemId, ItemType } from '@magiarium/structure';
+import { CustomError } from '../common/custom-error';
 import { MAGIARIUM_TABLE_NAME } from '../constants';
 import { dynamoDBDocumentClient } from '../libs/db/client';
 import { ApiResponseBase } from '../types/common';
@@ -48,7 +49,7 @@ export const incrementViewCounts = async ({
       },
     };
   } catch {
-    return {
+    return new CustomError({
       statusCode: 500,
       body: {
         success: false,
@@ -63,6 +64,6 @@ export const incrementViewCounts = async ({
           ],
         },
       },
-    };
+    });
   }
 };

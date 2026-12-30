@@ -1,5 +1,6 @@
 import { ApiResultBase, ErrorDetail } from '@magiarium/structure';
 import { ExtractedResource } from '@magiarium/structure/dist/libs/extractor/type';
+import { CustomError } from '../common/custom-error';
 import { checkS3ObjectExists } from '../libs/s3/head-s3-object';
 import { ApiResponseBase } from '../types/common';
 
@@ -41,7 +42,7 @@ export const validateResources = async (
       (error): error is ErrorDetail => error !== null
     );
     if (errors.length > 0) {
-      return {
+      return new CustomError({
         statusCode: 400,
         body: {
           success: false,
@@ -51,7 +52,7 @@ export const validateResources = async (
             details: errors,
           },
         },
-      };
+      });
     }
 
     return {
@@ -62,12 +63,12 @@ export const validateResources = async (
       },
     };
   } catch {
-    return {
+    return new CustomError({
       statusCode: 500,
       body: {
         success: false,
         error: { message: '予期せぬエラー', type: 'SYSTEM_ERROR' },
       },
-    };
+    });
   }
 };

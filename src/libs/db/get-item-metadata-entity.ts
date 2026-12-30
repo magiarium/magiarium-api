@@ -5,6 +5,7 @@ import {
   ItemState,
   ItemType,
 } from '@magiarium/structure';
+import { CustomError } from '../../common/custom-error';
 import { MAGIARIUM_TABLE_NAME } from '../../constants';
 import type { ApiResponseBase } from '../../types/common';
 import {
@@ -60,7 +61,7 @@ export const getItemMetadataEntity = async <
     const response = await dynamoDBDocumentClient.send(command);
 
     if (!response.Item) {
-      return {
+      return new CustomError({
         statusCode: 404,
         body: {
           success: false,
@@ -75,7 +76,7 @@ export const getItemMetadataEntity = async <
             ],
           },
         },
-      };
+      });
     }
 
     return {
@@ -89,7 +90,7 @@ export const getItemMetadataEntity = async <
       },
     };
   } catch {
-    return {
+    return new CustomError({
       statusCode: 500,
       body: {
         success: false,
@@ -104,6 +105,6 @@ export const getItemMetadataEntity = async <
           ],
         },
       },
-    };
+    });
   }
 };

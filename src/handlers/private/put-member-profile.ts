@@ -1,10 +1,10 @@
 import {
-  CustomError,
   MemberProfile,
   PutMemberProfileRequest,
   PutMemberProfileResult,
 } from '@magiarium/structure';
 import { APIGatewayProxyEvent, APIGatewayProxyResult } from 'aws-lambda';
+import { CustomError } from '../../common/custom-error';
 import { convertLambdaResponse } from '../../common/response';
 import { putMemberProfile } from '../../services/put-member-profile';
 import { ApiResponseBase } from '../../types/common';

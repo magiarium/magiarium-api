@@ -6,6 +6,7 @@ import {
   MessageOrderByType,
   SearchMemberMessageResult,
 } from '@magiarium/structure';
+import { CustomError } from '../common/custom-error';
 import {
   searchMemberMessageEntities,
   searchMemberMessageEntitiesByPrevAccessDateTime,
@@ -58,10 +59,10 @@ export const searchMemberMessage = async ({
         });
 
     if (!searchMemberMessageEntitiesResponse.body.success) {
-      return {
+      return new CustomError({
         statusCode: searchMemberMessageEntitiesResponse.statusCode,
         body: searchMemberMessageEntitiesResponse.body,
-      };
+      });
     }
 
     const memberMessages: MemberMessage[] =
@@ -73,7 +74,7 @@ export const searchMemberMessage = async ({
       }));
 
     if (memberMessages.length === 0) {
-      return {
+      return new CustomError({
         statusCode: 404,
         body: {
           success: false,
@@ -88,7 +89,7 @@ export const searchMemberMessage = async ({
             ],
           },
         },
-      };
+      });
     }
     return {
       statusCode: 200,
@@ -102,7 +103,7 @@ export const searchMemberMessage = async ({
       },
     };
   } catch {
-    return {
+    return new CustomError({
       statusCode: 500,
       body: {
         success: false,
@@ -117,6 +118,6 @@ export const searchMemberMessage = async ({
           ],
         },
       },
-    };
+    });
   }
 };

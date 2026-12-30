@@ -5,6 +5,7 @@ import {
   ItemState,
   ItemType,
 } from '@magiarium/structure';
+import { CustomError } from '../common/custom-error';
 import { convertItemMetadataFromEntity } from '../libs/convert-item-metadata-entity';
 import { getItemMetadataEntity } from '../libs/db/get-item-metadata-entity';
 import { ApiResponseBase } from '../types/common';
@@ -46,13 +47,13 @@ export const getItemData = async <T extends ItemType = ItemType>({
     itemState,
   });
   if (!getItemMetadataEntityResponse.body.success) {
-    return {
+    return new CustomError({
       statusCode: getItemMetadataEntityResponse.statusCode,
       body: {
         success: false,
         error: getItemMetadataEntityResponse.body.error,
       },
-    };
+    });
   }
   const itemMetadata = convertItemMetadataFromEntity(
     getItemMetadataEntityResponse.body.data
@@ -64,13 +65,13 @@ export const getItemData = async <T extends ItemType = ItemType>({
     itemType,
   });
   if (!getItemContentReponse.body.success) {
-    return {
+    return new CustomError({
       statusCode: getItemContentReponse.statusCode,
       body: {
         success: false,
         error: getItemContentReponse.body.error,
       },
-    };
+    });
   }
 
   return {

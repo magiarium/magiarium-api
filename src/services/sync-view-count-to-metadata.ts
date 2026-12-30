@@ -1,6 +1,7 @@
 import { ConditionalCheckFailedException } from '@aws-sdk/client-dynamodb';
 import { UpdateCommand } from '@aws-sdk/lib-dynamodb';
 import { ApiResultBase, ErrorDetail } from '@magiarium/structure';
+import { CustomError } from '../common/custom-error';
 import { MAGIARIUM_TABLE_NAME } from '../constants';
 import { dynamoDBDocumentClient } from '../libs/db/client';
 import { ApiResponseBase, ItemStaticsInfo } from '../types/common';
@@ -69,7 +70,7 @@ export const syncViewCountToMetadata = async (
 
   // 全件エラーの場合は失敗扱い
   if (updatedItemStatisticsList.length === 0 && failures.length !== 0) {
-    return {
+    return new CustomError({
       statusCode: 500,
       body: {
         success: false,
@@ -79,7 +80,7 @@ export const syncViewCountToMetadata = async (
           details: failures,
         },
       },
-    };
+    });
   }
 
   // それ以外の場合は成功扱い

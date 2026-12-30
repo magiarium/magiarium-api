@@ -5,6 +5,7 @@ import {
   PutMemberProfileResult,
   validateMemberProfile,
 } from '@magiarium/structure';
+import { CustomError } from '../common/custom-error';
 import { MAGIARIUM_TABLE_NAME } from '../constants';
 import { dynamoDBDocumentClient } from '../libs/db/client';
 import { ApiResponseBase } from '../types/common';
@@ -31,7 +32,7 @@ export const putMemberProfile = async (
     // バリデートチェック
     const validateMemberProfileResult = validateMemberProfile(memberProfile);
     if (!validateMemberProfileResult.success) {
-      return {
+      return new CustomError({
         statusCode: 400,
         body: {
           success: false,
@@ -42,7 +43,7 @@ export const putMemberProfile = async (
             details: validateMemberProfileResult.error?.details,
           },
         },
-      };
+      });
     }
     // リソースチェック
     const resources = extractMemberProfileResources(memberProfile);
@@ -67,7 +68,7 @@ export const putMemberProfile = async (
       });
       await dynamoDBDocumentClient.send(command);
     } catch {
-      return {
+      return new CustomError({
         statusCode: 500,
         body: {
           success: false,
@@ -82,7 +83,7 @@ export const putMemberProfile = async (
             ],
           },
         },
-      };
+      });
     }
     return {
       statusCode: 200,
@@ -92,7 +93,7 @@ export const putMemberProfile = async (
       },
     };
   } catch {
-    return {
+    return new CustomError({
       statusCode: 500,
       body: {
         success: false,
@@ -101,6 +102,6 @@ export const putMemberProfile = async (
           type: 'SYSTEM_ERROR',
         },
       },
-    };
+    });
   }
 };

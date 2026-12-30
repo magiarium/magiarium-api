@@ -69,7 +69,7 @@ export const publishItemData = async <T extends ItemType = ItemType>({
       if (error instanceof CustomError) {
         return error;
       }
-      return {
+      return new CustomError({
         statusCode: 500,
         body: {
           success: false,
@@ -78,7 +78,7 @@ export const publishItemData = async <T extends ItemType = ItemType>({
             type: 'SYSTEM_ERROR',
           },
         },
-      };
+      });
     }
 
     // 2. 公開アイテムデータのリソースURLを合わせて置換
@@ -89,10 +89,10 @@ export const publishItemData = async <T extends ItemType = ItemType>({
     // 3. 置換後のデータが問題ないかチェック
     const validateResult = validateItemData(itemData);
     if (!validateResult.success) {
-      return {
+      return new CustomError({
         statusCode: 400,
         body: validateResult,
-      };
+      });
     }
 
     // 4.1. コンテンツ公開
@@ -103,19 +103,19 @@ export const publishItemData = async <T extends ItemType = ItemType>({
       body: JSON.stringify(content),
     });
     if (!publishContentResponse.body.success) {
-      return {
+      return new CustomError({
         statusCode: publishContentResponse.statusCode,
         body: publishContentResponse.body,
-      };
+      });
     }
 
     // 4.2. メタデータ公開
     const putPublicItemMetadataResponse = await publishItemMetadata(metadata);
     if (!putPublicItemMetadataResponse.body.success) {
-      return {
+      return new CustomError({
         statusCode: putPublicItemMetadataResponse.statusCode,
         body: putPublicItemMetadataResponse.body,
-      };
+      });
     }
 
     // 5. 後片付け
@@ -125,10 +125,10 @@ export const publishItemData = async <T extends ItemType = ItemType>({
       `items/${itemType}/${itemId}/public/resources`
     );
     if (!listS3ObjectResponse.body.success) {
-      return {
+      return new CustomError({
         statusCode: listS3ObjectResponse.statusCode,
         body: listS3ObjectResponse.body,
-      };
+      });
     } else {
       await Promise.all(
         listS3ObjectResponse.body.data.map(async (path) => {
@@ -171,7 +171,7 @@ export const publishItemData = async <T extends ItemType = ItemType>({
       },
     };
   } catch {
-    return {
+    return new CustomError({
       statusCode: 500,
       body: {
         success: false,
@@ -180,6 +180,6 @@ export const publishItemData = async <T extends ItemType = ItemType>({
           type: 'SYSTEM_ERROR',
         },
       },
-    };
+    });
   }
 };

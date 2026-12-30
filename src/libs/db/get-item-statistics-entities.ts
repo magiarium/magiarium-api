@@ -1,5 +1,6 @@
 import { QueryCommand, QueryCommandOutput } from '@aws-sdk/lib-dynamodb';
 import { ApiResultBase, LastEvaluatedKey } from '@magiarium/structure';
+import { CustomError } from '../../common/custom-error';
 import { MAGIARIUM_TABLE_NAME } from '../../constants';
 import { ApiResponseBase } from '../../types/common';
 import { ItemStatisticsEntity } from '../../types/entity';
@@ -58,7 +59,7 @@ export const getItemStatisticsAll =
         },
       };
     } catch {
-      return {
+      return new CustomError({
         statusCode: 500,
         body: {
           success: false,
@@ -73,6 +74,6 @@ export const getItemStatisticsAll =
             ],
           },
         },
-      };
+      });
     }
   };

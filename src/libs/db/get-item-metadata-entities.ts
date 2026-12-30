@@ -5,6 +5,7 @@ import {
   ItemState,
   ItemType,
 } from '@magiarium/structure';
+import { CustomError } from '../../common/custom-error';
 import { MAGIARIUM_TABLE_NAME } from '../../constants';
 import { ApiResponseBase } from '../../types/common';
 import {
@@ -57,7 +58,7 @@ export const getItemMetadataEntities = async <
   try {
     // パラメータチェック(DyanamoDBの仕様的に、この時点で不要であれば叩かない)
     if (itemIds.length === 0 || itemIds.length > 100) {
-      return {
+      return new CustomError({
         statusCode: 400,
         body: {
           success: false,
@@ -72,7 +73,7 @@ export const getItemMetadataEntities = async <
             ],
           },
         },
-      };
+      });
     }
     // 検索用クエリの生成
     const parameterKeys = itemIds.map((itemId) => ({
@@ -89,7 +90,7 @@ export const getItemMetadataEntities = async <
     const response = await dynamoDBDocumentClient.send(command);
 
     if (!response.Responses) {
-      return {
+      return new CustomError({
         statusCode: 404,
         body: {
           success: false,
@@ -104,7 +105,7 @@ export const getItemMetadataEntities = async <
             ],
           },
         },
-      };
+      });
     }
 
     const results = response.Responses[MAGIARIUM_TABLE_NAME] as
@@ -123,7 +124,7 @@ export const getItemMetadataEntities = async <
       },
     };
   } catch {
-    return {
+    return new CustomError({
       statusCode: 500,
       body: {
         success: false,
@@ -138,6 +139,6 @@ export const getItemMetadataEntities = async <
           ],
         },
       },
-    };
+    });
   }
 };

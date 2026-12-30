@@ -5,6 +5,7 @@ import {
   ItemId,
   ItemType,
 } from '@magiarium/structure';
+import { CustomError } from '../common/custom-error';
 import { MAGIARIUM_TABLE_NAME } from '../constants';
 import { dynamoDBDocumentClient } from '../libs/db/client';
 import { deleteS3Object } from '../libs/s3/delete-s3-object';
@@ -76,7 +77,7 @@ export const deleteDraftItemData = async ({
   }
   // 失敗
   if (failures.length !== 0) {
-    return {
+    return new CustomError({
       statusCode: 500,
       body: {
         success: false,
@@ -87,7 +88,7 @@ export const deleteDraftItemData = async ({
           details: failures,
         },
       },
-    };
+    });
   }
   return {
     statusCode: 200,

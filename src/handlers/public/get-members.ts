@@ -1,9 +1,6 @@
-import {
-  CustomError,
-  GetMembersRequest,
-  GetMembersResult,
-} from '@magiarium/structure';
+import { GetMembersRequest, GetMembersResult } from '@magiarium/structure';
 import { APIGatewayProxyEvent, APIGatewayProxyResult } from 'aws-lambda';
+import { CustomError } from '../../common/custom-error';
 import { convertLambdaResponse } from '../../common/response';
 import { getMemberInfo } from '../../services/get-member-info';
 import { ApiResponseBase } from '../../types/common';

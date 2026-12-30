@@ -1,5 +1,6 @@
 import { QueryCommand, QueryCommandOutput } from '@aws-sdk/lib-dynamodb';
 import { ApiResultBase } from '@magiarium/structure';
+import { CustomError } from '../../common/custom-error';
 import { MAGIARIUM_TABLE_NAME } from '../../constants';
 import { ApiResponseBase } from '../../types/common';
 import { MemberProfileEntity } from '../../types/entity';
@@ -67,7 +68,7 @@ export const getMemberProfileEntities =
         },
       };
     } catch {
-      return {
+      return new CustomError({
         statusCode: 500,
         body: {
           success: false,
@@ -82,6 +83,6 @@ export const getMemberProfileEntities =
             ],
           },
         },
-      };
+      });
     }
   };

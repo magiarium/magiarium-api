@@ -1,11 +1,11 @@
 import {
-  CustomError,
   Message,
   PostMemberMessageRequest,
   PostMemberMessageResult,
   PutMemberProfileResult,
 } from '@magiarium/structure';
 import { APIGatewayProxyEvent, APIGatewayProxyResult } from 'aws-lambda';
+import { CustomError } from '../../common/custom-error';
 import { convertLambdaResponse } from '../../common/response';
 import { postMemberMessage } from '../../services/post-member-message';
 import { ApiResponseBase } from '../../types/common';
