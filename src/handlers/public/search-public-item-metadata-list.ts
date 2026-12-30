@@ -75,14 +75,14 @@ export const searchPublicItemMetadataListHandler = async (
     // 検索処理
     const query =
       event.queryStringParameters as SearchPublicItemMetadataListRequest['query'];
-    const lastEvaluatedKey = query.lastEvaluatedKey
+    const lastEvaluatedKey = query?.lastEvaluatedKey
       ? decodeLastEvaluatedKey(query.lastEvaluatedKey)
       : undefined;
     const searchItemMetadataEntitiesResponse =
       await searchPublicItemMetadataEntities({
         itemType,
         orderBy: query?.orderBy,
-        limit: event.queryStringParameters?.limit,
+        limit: query?.limit,
         lastEvaluatedKey: lastEvaluatedKey,
       });
     if (!searchItemMetadataEntitiesResponse.body.success) {
